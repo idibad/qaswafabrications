@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  ACCOUNTANT
+  DESIGNER
+  MACHINE_OPERATOR
+}
+
+enum DocType {
+  Quotation
+  Invoice
+}
+
+enum PaymentConfirmationStatus {
+  PENDING
+  CONFIRMED
+  REVERSED
+}
+
+enum JobReleaseStatus {
+  PAYMENT_HOLD
+  RELEASED
+  OVERRIDE_RELEASED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  title        String
+  role         UserRole
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model BasicRate {
+  id          String    @id @default(cuid())
+  material    String
+  gauge       String
+  machineWork String    // "CNC Cutting" | "CNC Bending"
+  ratePerFoot Float
+  updatedAt   String
+  version     Int       @default(1)
+  deletedAt   DateTime?
+}
+
+model Invoice {
+  id                String        @id @default(cuid())
+  docType           DocType       @default(Invoice)
+  invoiceNumber     String        @unique
+  provisionalNumber String?
+  clientName        String
+  clientCompany     String
+  clientTaxId       String
+  issueDate         String
+  dueDate           String
+  adjustmentAmount  Float         @default(0)
+  adjustmentNote    String?
+  taxRatePct        Float         @default(0)
+  version           Int           @default(1)
+  createdAt         DateTime      @default(now())
+  items             InvoiceItem[]
+  payments          Payment[]
+  cypCutJobs        CypCutJob[]
+}
+
+model InvoiceItem {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description String
+  material    String
+  gauge       String
+  process     String  // "CNC Cutting" | "CNC Bending"
+  qty         Float   // Running feet (rft)
+  unit        String  @default("rft")
+  unitPrice   Float   // Rate per foot (PKR/rft)
+}
+
+model Payment {
+  id                 String                    @id @default(cuid())
+  invoiceId          String
+  invoice            Invoice                   @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  amount             Float
+  method             String
+  reference          String
+  date               String
+  recordedBy         String
+  confirmationStatus PaymentConfirmationStatus @default(PENDING)
+  confirmedBy        String?
+  confirmedAt        String?
+  idempotencyKey     String?                   @unique
+  createdAt          DateTime                  @default(now())
+}
+
+model Document {
+  id              String      @id @default(cuid())
+  title           String
+  filename        String
+  extension       String
+  category        String
+  status          String      @default("Approved")
+  storagePath     String?
+  linkedClient    String?
+  linkedInvoiceId String?
+  linkedStaff     String?
+  sizeKb          Int         @default(120)
+  checksum        String
+  uploadedBy      String
+  uploadedAt      String
+  pinnedOffline   Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  cypCutJobs      CypCutJob[]
+}
+
+model CypCutJob {
+  id               String           @id @default(cuid())
+  jobCode          String           @unique
+  machineName      String           @default("AORE Fiber Laser (CypCut)")
+  documentId       String
+  document         Document         @relation(fields: [documentId], references: [id])
+  filename         String
+  checksum         String
+  invoiceId        String
+  invoice          Invoice          @relation(fields: [invoiceId], references: [id])
+  clientCompany    String
+  material         String
+  thicknessMm      Float            @default(3.0)
+  quantity         Int              @default(1)
+  releaseStatus    JobReleaseStatus @default(PAYMENT_HOLD)
+  productionStatus String           @default("Queued") // Queued | Sent to CypCut | Cutting | Completed
+  folderState      String           @default("Not Transferred")
+  releasedBy       String?
+  releasedAt       String?
+  overrideReason   String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model Staff {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  name            String
+  designation     String
+  department      String
+  shift           String
+  phone           String
+  skills          String[] @default([])
+  status          String   @default("Active")
+  attendanceToday String   @default("Present")
+  overtimeHours   Float    @default(0)
+  monthlySalary   Float    @default(0)
+  createdAt       DateTime @default(now())
+}
+
+model CmsSetting {
+  id           String @id @default("main")
+  heroTitle    String
+  heroSubtitle String
+  laserSpec    String
+  brakeSpec    String
+  phone        String
+  email        String
+  address      String
+}
+
+model CmsProject {
+  id          String  @id @default(cuid())
+  title       String
+  category    String
+  serviceType String
+  material    String
+  image       String
+  published   Boolean @default(true)
+}
+
+model Inquiry {
+  id             String  @id @default(cuid())
+  name           String
+  company        String
+  email          String
+  phone          String
+  service        String
+  material       String
+  thickness      String
+  quantity       String
+  attachmentName String?
+  notes          String
+  status         String  @default("New")
+  createdAt      String
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  seq         Int      @default(0)
+  timestamp   String
+  category    String   @default("SYSTEM") // FINANCE | INVOICE | RATE_CARD | CYPCUT | AUTH | USERS | STAFF | DOCUMENTS | CMS | SYNC | SYSTEM
+  eventCode   String   @default("GENERAL")
+  actor       String
+  actorId     String?
+  actorEmail  String?
+  role        UserRole
+  action      String
+  target      String
+  entityType  String?
+  entityId    String?
+  amountPkr   Float?
+  beforeState Json?
+  afterState  Json?
+  ipAddress   String?
+  userAgent   String?
+  severity    String   @default("info") // info | success | warning | critical
+  prevHash    String?
+  entryHash   String?
+  createdAt   DateTime @default(now())
+
+  @@index([category, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}

@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Exact sampled Qaswa Fabrications Logo Palette */
+    --qaswa-blue-50: #f2f8fc;
+    --qaswa-blue-100: #e3f0f9;
+    --qaswa-blue-200: #c5e0f3;
+    --qaswa-blue-300: #9ec8e6;
+    --qaswa-blue-400: #79b3db; /* Exact Logo Blue */
+    --qaswa-blue-500: #4f94c4;
+    --qaswa-blue-600: #2e6fa3;
+    --qaswa-blue-700: #1e4e79;
+    --qaswa-ink: #112336;
+
+    /* Exact sampled Brushed Metallic Silver Stops */
+    --silver-100: #f5f6f7;
+    --silver-200: #e7e7e7;
+    --silver-300: #d8d8d8;
+    --silver-400: #cccccc;
+    --silver-500: #a6a8ab;
+  }
+
+  body {
+    font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #f5f8fb;
+    color: var(--qaswa-ink);
+  }
+
+  html[dir="rtl"] body {
+    font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;
+    line-height: 1.7;
+  }
+
+  /* Prevent Tailwind letter-spacing utilities from breaking cursive Urdu glyph connections */
+  html[dir="rtl"] * {
+    letter-spacing: 0 !important;
+  }
+
+  .font-mono-tech {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}
+
+/* Signature Brushed Silver Metallic Gradients (Matching Logo Chevron) */
+.silver-gradient {
+  background: linear-gradient(
+    135deg,
+    #f6f7f8 0%,
+    #d8d8d8 22%,
+    #ffffff 45%,
+    #a6a8ab 68%,
+    #e7e7e7 85%,
+    #cccccc 100%
+  );
+}
+
+.silver-surface {
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    #f6f8fa 46%,
+    #edf1f5 78%,
+    #e4e8ec 100%
+  );
+}
+
+.silver-bar {
+  background: linear-gradient(
+    90deg,
+    #a6a8ab 0%,
+    #e7e7e7 24%,
+    #ffffff 48%,
+    #cccccc 72%,
+    #79b3db 100%
+  );
+}
+
+.qaswa-blue-gradient {
+  background: linear-gradient(135deg, #2e6fa3 0%, #4f94c4 52%, #79b3db 100%);
+}
+
+.qaswa-hero-mesh {
+  background-color: #f7fafd;
+  background-image:
+    radial-gradient(circle at 82% 18%, rgba(121, 179, 219, 0.24) 0%, transparent 46%),
+    radial-gradient(circle at 12% 82%, rgba(166, 168, 171, 0.18) 0%, transparent 44%),
+    linear-gradient(to right, rgba(121, 179, 219, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(121, 179, 219, 0.08) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+}
+
+.qaswa-blueprint-panel {
+  background-color: #102740;
+  background-image:
+    radial-gradient(circle at 90% 10%, rgba(121, 179, 219, 0.22) 0%, transparent 48%),
+    linear-gradient(to right, rgba(121, 179, 219, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(121, 179, 219, 0.07) 1px, transparent 1px);
+  background-size: auto, 24px 24px, 24px 24px;
+}
+
+.silver-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fafcfe 100%);
+  border: 1px solid #d7e2ec;
+  box-shadow:
+    0 1px 2px rgba(17, 35, 54, 0.04),
+    0 8px 24px -12px rgba(46, 111, 163, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Smooth Motion & Precision Animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes sheenSweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+@keyframes laserScan {
+  0% {
+    transform: translateY(0%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  88% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(420px);
+    opacity: 0;
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-up-delay-1 {
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+.animate-fade-up-delay-2 {
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+}
+
+.animate-fade-up-delay-3 {
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 28s linear infinite;
+}
+
+.animate-laser-scan {
+  animation: laserScan 4.8s ease-in-out infinite;
+}
+
+.metallic-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.metallic-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.metallic-sheen:hover::after {
+  animation: sheenSweep 0.85s ease forwards;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only-area {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
