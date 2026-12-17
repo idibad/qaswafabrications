@@ -14,7 +14,7 @@ interface DocsProps {
     file?: File | null
   ) => void;
   onDownloadDoc: (doc: DocumentItem) => void;
-  onQueueForCypCut: (doc: DocumentItem) => void;
+  onQueueForCypCut: (doc: DocumentItem, invoiceId?: string) => void;
 }
 
 export const DocumentsView: React.FC<DocsProps> = ({
@@ -31,6 +31,8 @@ export const DocumentsView: React.FC<DocsProps> = ({
   const [category, setCategory] = useState<string>('All');
   const [query, setQuery] = useState('');
   const [showUpload, setShowUpload] = useState(false);
+  const [queueTargetDoc, setQueueTargetDoc] = useState<DocumentItem | null>(null);
+  const [queueInvoiceId, setQueueInvoiceId] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [form, setForm] = useState({
     title: '',
@@ -38,7 +40,7 @@ export const DocumentsView: React.FC<DocsProps> = ({
     extension: 'dxf' as DocumentItem['extension'],
     category: 'Shop Drawings' as DocumentItem['category'],
     status: 'Approved' as DocumentItem['status'],
-    linkedInvoiceId: invoices[0]?.id || '',
+    linkedInvoiceId: '',
     pinnedOffline: true,
   });
 
@@ -94,10 +96,94 @@ export const DocumentsView: React.FC<DocsProps> = ({
       extension: 'dxf',
       category: 'Shop Drawings',
       status: 'Approved',
-      linkedInvoiceId: invoices[0]?.id || '',
+      linkedInvoiceId: '',
       pinnedOffline: true,
     });
   };
+
+  // FULL PAGE: LINK UNLINKED CAD FILE TO INVOICE BEFORE SENDING TO CYPCUT
+  if (queueTargetDoc) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-3 border-b border-[#E5ECF3] pb-4">
+          <button
+            type="button"
+            onClick={() => {
+              setQueueTargetDoc(null);
+              setQueueInvoiceId('');
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EE] bg-white px-3 py-1.5 text-xs font-medium text-[#475D73] hover:border-[#79B3DB]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back
+          </button>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-[#112336]">
+              Select Invoice / Quotation for CypCut
+            </h1>
+            <p className="text-xs text-[#64788E]">
+              Choose the exact order for <span className="font-mono-tech font-medium text-[#112336]">{queueTargetDoc.filename}</span> before queuing.
+            </p>
+          </div>
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!queueInvoiceId) return;
+            onQueueForCypCut(queueTargetDoc, queueInvoiceId);
+            setQueueTargetDoc(null);
+            setQueueInvoiceId('');
+          }}
+          className="max-w-xl rounded-xl border border-[#E5ECF3] bg-white p-6"
+        >
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-[#546A80]">
+              Invoice / Quotation *
+            </label>
+            <select
+              required
+              value={queueInvoiceId}
+              onChange={(e) => setQueueInvoiceId(e.target.value)}
+              className="w-full rounded-lg border border-[#DCE5EE] bg-white px-3.5 py-2.5 text-sm focus:border-[#4F94C4] focus:outline-none"
+            >
+              <option value="">-- Select Invoice / Quotation --</option>
+              {invoices.map((inv) => (
+                <option key={inv.id} value={inv.id}>
+                  {inv.invoiceNumber} — {inv.clientCompany}
+                </option>
+              ))}
+            </select>
+            {invoices.length === 0 && (
+              <p className="mt-1.5 text-xs text-amber-700">
+                No quotations or invoices found. Ask Admin/Accountant to create one first (or restart the backend if newly updated).
+              </p>
+            )}
+          </div>
+
+          <div className="mt-6 flex justify-end gap-2.5 border-t border-[#EEF3F8] pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                setQueueTargetDoc(null);
+                setQueueInvoiceId('');
+              }}
+              className="rounded-lg border border-[#DCE5EE] px-4 py-2 text-xs font-medium text-[#546A80]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={!queueInvoiceId}
+              className="rounded-lg bg-[#2E6FA3] px-5 py-2 text-xs font-semibold text-white hover:bg-[#1E4E79] disabled:opacity-50"
+            >
+              Queue for CypCut
+            </button>
+          </div>
+        </form>
+      </div>
+    );
+  }
 
   // FULL PAGE: UPLOAD DOCUMENT
   if (showUpload) {
@@ -211,15 +297,16 @@ export const DocumentsView: React.FC<DocsProps> = ({
                 onChange={(e) => setForm({ ...form, linkedInvoiceId: e.target.value })}
                 className="w-full rounded-lg border border-[#DCE5EE] bg-white px-3.5 py-2.5 text-sm focus:border-[#4F94C4] focus:outline-none"
               >
-                {invoices.length === 0 ? (
-                  <option value="">No quotations/invoices yet</option>
-                ) : (
-                  invoices.map((inv) => (
-                    <option key={inv.id} value={inv.id}>
-                      {inv.invoiceNumber} — {inv.clientCompany}
-                    </option>
-                  ))
-                )}
+                <option value="">
+                  {invoices.length === 0
+                    ? 'No quotations/invoices available'
+                    : '-- Select Invoice / Quotation --'}
+                </option>
+                {invoices.map((inv) => (
+                  <option key={inv.id} value={inv.id}>
+                    {inv.invoiceNumber} — {inv.clientCompany}
+                  </option>
+                ))}
               </select>
               <p className="mt-1 text-[11px] text-[#64788E]">
                 CAD Shop Drawings (.dxf, .lxds, .nc) automatically appear in the CypCut Queue (released once ≥50% deposit is confirmed).
@@ -268,13 +355,7 @@ export const DocumentsView: React.FC<DocsProps> = ({
         </div>
         {role !== 'MACHINE_OPERATOR' && (
           <button
-            onClick={() => {
-              setForm((prev) => ({
-                ...prev,
-                linkedInvoiceId: prev.linkedInvoiceId || invoices[0]?.id || '',
-              }));
-              setShowUpload(true);
-            }}
+            onClick={() => setShowUpload(true)}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E6FA3] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E4E79]"
           >
             <Upload className="h-3.5 w-3.5" />
@@ -337,7 +418,13 @@ export const DocumentsView: React.FC<DocsProps> = ({
                   </td>
                   <td className="px-5 py-3.5 text-[#546A80]">{doc.category}</td>
                   <td className="px-5 py-3.5 text-[#546A80]">
-                    {doc.linkedClient || doc.linkedStaff || '—'}
+                    {(() => {
+                      const inv = doc.linkedInvoiceId
+                        ? invoices.find((i) => i.id === doc.linkedInvoiceId)
+                        : undefined;
+                      if (inv) return `${inv.invoiceNumber} · ${inv.clientCompany}`;
+                      return doc.linkedClient || doc.linkedStaff || 'Unlinked';
+                    })()}
                   </td>
                   <td className="px-5 py-3.5">
                     <button
@@ -367,7 +454,14 @@ export const DocumentsView: React.FC<DocsProps> = ({
                       doc.status === 'Approved' &&
                       (role === 'SUPER_ADMIN' || role === 'ADMIN' || role === 'DESIGNER') ? (
                         <button
-                          onClick={() => onQueueForCypCut(doc)}
+                          onClick={() => {
+                            if (doc.linkedInvoiceId && invoices.some((i) => i.id === doc.linkedInvoiceId)) {
+                              onQueueForCypCut(doc, doc.linkedInvoiceId);
+                            } else {
+                              setQueueTargetDoc(doc);
+                              setQueueInvoiceId('');
+                            }
+                          }}
                           className="rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1 font-medium text-[#1E4E79] hover:border-[#79B3DB]"
                         >
                           {t('doc.sendCypcut')}

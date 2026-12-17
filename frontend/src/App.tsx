@@ -799,14 +799,15 @@ export function App() {
     }
   };
 
-  const handleQueueDocForCypCut = async (doc: DocumentItem) => {
+  const handleQueueDocForCypCut = async (doc: DocumentItem, overrideInvoiceId?: string) => {
     if (!liveOnline) {
       notify('Queuing jobs for CypCut requires a live server connection.');
       return;
     }
-    const linkedInv = invoices.find((i) => i.id === doc.linkedInvoiceId) || invoices[0];
+    const targetInvoiceId = overrideInvoiceId || doc.linkedInvoiceId;
+    const linkedInv = targetInvoiceId ? invoices.find((i) => i.id === targetInvoiceId) : undefined;
     if (!linkedInv) {
-      notify('No Invoice or Quotation found to link this CAD file. Create one first.');
+      notify('Please select an Invoice or Quotation to link this CAD file first.');
       return;
     }
     try {

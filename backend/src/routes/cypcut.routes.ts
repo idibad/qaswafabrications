@@ -45,6 +45,13 @@ export async function cypcutRoutes(app: FastifyInstance) {
       return reply.code(200).send(existingActive);
     }
 
+    if (!doc.linkedInvoiceId) {
+      await prisma.document.update({
+        where: { id: doc.id },
+        data: { linkedInvoiceId: inv.id, linkedClient: inv.clientCompany },
+      });
+    }
+
     const pct = computeConfirmedPct(inv);
     const released = pct >= 50;
     const jobCode = `JOB-${new Date().getFullYear()}-${String(411 + jobCount).padStart(4, '0')}`;
