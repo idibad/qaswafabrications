@@ -23,6 +23,8 @@ export async function documentsRoutes(app: FastifyInstance) {
     let extension = 'dxf';
     let category = 'Shop Drawings';
     let linkedInvoiceId: string | undefined;
+    let machineId: string | undefined;
+    let machineName: string | undefined;
     let pinnedOffline = false;
     let material = 'Mild Steel (Per CAD)';
     let thicknessMm = 3.0;
@@ -53,6 +55,8 @@ export async function documentsRoutes(app: FastifyInstance) {
           if (part.fieldname === 'category') category = val;
           if (part.fieldname === 'extension' && !filename) extension = val;
           if (part.fieldname === 'linkedInvoiceId' && val) linkedInvoiceId = val;
+          if (part.fieldname === 'machineId' && val) machineId = val;
+          if (part.fieldname === 'machineName' && val) machineName = val;
           if (part.fieldname === 'pinnedOffline') pinnedOffline = val === 'true';
           if (part.fieldname === 'material' && val) material = val;
           if (part.fieldname === 'thicknessMm' && Number(val) > 0) thicknessMm = Number(val);
@@ -66,6 +70,8 @@ export async function documentsRoutes(app: FastifyInstance) {
       filename = String(body.filename || `${title.replace(/\s+/g, '_')}.${extension}`);
       category = String(body.category || 'Shop Drawings');
       linkedInvoiceId = body.linkedInvoiceId ? String(body.linkedInvoiceId) : undefined;
+      machineId = body.machineId ? String(body.machineId) : undefined;
+      machineName = body.machineName ? String(body.machineName) : undefined;
       pinnedOffline = Boolean(body.pinnedOffline);
       if (body.material) material = String(body.material);
       if (Number(body.thicknessMm) > 0) thicknessMm = Number(body.thicknessMm);
@@ -135,12 +141,30 @@ export async function documentsRoutes(app: FastifyInstance) {
     if (isCad && doc.category === 'Shop Drawings' && linkedInv) {
       const pct = computeConfirmedPct(linkedInv);
       const released = pct >= 50;
-      const jobCount = await prisma.cypCutJob.count();
+      const [jobCount, targetMachine] = await Promise.all([
+        prisma.cypCutJob.count(),
+        machineId
+          ? prisma.laserMachine.findUnique({ where: { id: machineId } })
+          : machineName
+          ? prisma.laserMachine.findFirst({
+              where: {
+                OR: [
+                  { name: { equals: machineName, mode: 'insensitive' } },
+                  { code: { equals: machineName, mode: 'insensitive' } },
+                ],
+              },
+            })
+          : prisma.laserMachine.findFirst({ where: { isActive: true }, orderBy: { code: 'asc' } }),
+      ]);
+      const resolvedMachineName =
+        targetMachine?.name || machineName || 'AORE Fiber Laser #1 (CypCut)';
       const jobCode = `JOB-${new Date().getFullYear()}-${String(411 + jobCount).padStart(4, '0')}`;
 
       autoQueuedJob = await prisma.cypCutJob.create({
         data: {
           jobCode,
+          machineId: targetMachine?.id,
+          machineName: resolvedMachineName,
           documentId: doc.id,
           filename: doc.filename,
           checksum: doc.checksum,

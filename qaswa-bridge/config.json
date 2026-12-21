@@ -1,8 +1,9 @@
 {
-  "serverUrl": "http://localhost:4000",
+  "serverUrl": "https://qaswafabrications.com",
   "bridgeToken": "qaswa-aore-laser-bridge-token-2026",
+  "machineCode": "",
   "directSharePath": "",
-  "cypCutExePath": "C:\\Program Files (x86)\\CypCut\\CypCut.exe",
+  "cypCutExePath": "C:\\Program Files (x86)\\Friendess\\CypCutE\\CypCutE.exe",
   "localPort": 47821,
   "pollIntervalMs": 5000
 }

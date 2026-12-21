@@ -12,9 +12,20 @@ build/
 
 # Local server storage & uploaded CAD/audit files
 backend/storage/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+secrets.json
 
 # Logs & OS files
 *.log
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Vendor private signing keys, generated releases & client packages (NEVER commit!)
+vendor-keys/
+releases/
+client-packages/
+*.qaswa
+*.qaswa.enc

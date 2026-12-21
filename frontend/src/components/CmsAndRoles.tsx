@@ -56,33 +56,34 @@ export const WebsiteCmsView: React.FC<CmsProps> = ({
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isOffline) return;
     onUpdateCmsContent(draft);
     setSaved(true);
     setTimeout(() => setSaved(false), 3000);
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#112336]">{t('cms.title')}</h1>
+          <h1 className="text-lg font-bold tracking-tight text-[#112336] sm:text-xl">
+            {t('cms.title')}
+          </h1>
           <p className="mt-0.5 text-xs text-[#64788E]">{t('cms.sub')}</p>
         </div>
         <button
           onClick={onPreviewWebsite}
-          className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-3 py-1.5 text-xs font-medium text-[#334B63] hover:border-[#79B3DB]"
+          className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-3 py-2 text-xs font-medium text-[#334B63] hover:border-[#79B3DB] sm:py-1.5"
         >
           {t('cms.liveSite')}
           <ArrowUpRight className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
         {/* Clean Content Form */}
         <form
           onSubmit={handleSave}
-          className="rounded-xl border border-[#E5ECF3] bg-white p-5 lg:col-span-6"
+          className="rounded-xl border border-[#E5ECF3] bg-white p-4 sm:p-5 lg:col-span-6"
         >
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-[#112336]">Site Details</h2>
@@ -101,7 +102,7 @@ export const WebsiteCmsView: React.FC<CmsProps> = ({
                 className="w-full rounded-lg border border-[#E5ECF3] px-3 py-2 text-xs"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block text-[11px] font-medium text-[#64788E]">Phone</label>
                 <input
@@ -122,8 +123,7 @@ export const WebsiteCmsView: React.FC<CmsProps> = ({
           </div>
           <button
             type="submit"
-            disabled={isOffline}
-            className="mt-4 rounded-lg bg-[#2E6FA3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E4E79] disabled:opacity-50"
+            className="mt-4 rounded-lg bg-[#2E6FA3] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E4E79]"
           >
             Publish Changes
           </button>
@@ -142,7 +142,6 @@ export const WebsiteCmsView: React.FC<CmsProps> = ({
                   <div className="text-[11px] text-[#8396A8]">{p.category}</div>
                 </div>
                 <button
-                  disabled={isOffline}
                   onClick={() => onToggleProjectPublish(p.id)}
                   className={`text-xs font-medium ${
                     p.published ? 'text-emerald-700' : 'text-[#94A4B5]'
@@ -156,13 +155,58 @@ export const WebsiteCmsView: React.FC<CmsProps> = ({
         </div>
       </div>
 
-      {/* Plain RFQ Table */}
-      <div className="overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white">
-        <div className="border-b border-[#EEF3F8] px-5 py-3.5">
+      {/* Plain RFQ Table / Mobile Cards */}
+      <div className="rounded-xl border border-[#E5ECF3] bg-white">
+        <div className="border-b border-[#EEF3F8] px-4 py-3 sm:px-5 sm:py-3.5">
           <h2 className="text-sm font-semibold text-[#112336]">
             RFQ Inbox ({inquiries.length})
           </h2>
         </div>
+
+        {/* Mobile RFQ Cards */}
+        <div className="divide-y divide-[#F1F5F9] md:hidden">
+          {inquiries.map((inq) => (
+            <div key={inq.id} className="space-y-2 p-4 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="font-semibold text-[#112336]">{inq.company}</div>
+                  <div className="text-[11px] text-[#8396A8]">{inq.name}</div>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                    inq.status === 'Converted'
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-[#EBF4FB] text-[#1E4E79]'
+                  }`}
+                >
+                  {inq.status}
+                </span>
+              </div>
+              <div className="text-[11px] text-[#546A80]">{inq.service}</div>
+              {inq.attachmentName && (
+                <div className="font-mono-tech break-all text-[11px] text-[#2E6FA3]">
+                  {inq.attachmentName}
+                </div>
+              )}
+              {inq.status !== 'Converted' && (
+                <div className="pt-1">
+                  {canConvert ? (
+                    <button
+                      onClick={() => onConvertInquiry(inq)}
+                      className="w-full rounded-lg border border-[#DCE5EE] bg-[#FAFBFD] px-3 py-2 font-semibold text-[#1E4E79]"
+                    >
+                      Convert to Invoice
+                    </button>
+                  ) : (
+                    <span className="text-[#8396A8]">Awaiting Billing</span>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="border-b border-[#EEF3F8] text-[#64788E]">
@@ -203,6 +247,7 @@ export const WebsiteCmsView: React.FC<CmsProps> = ({
             ))}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );
@@ -271,7 +316,7 @@ export const ChangePasswordPage: React.FC<ChangePassProps> = ({
 
       <form
         onSubmit={handleSubmit}
-        className="max-w-xl rounded-xl border border-[#E5ECF3] bg-white p-6"
+        className="max-w-xl rounded-xl border border-[#E5ECF3] bg-white p-4 sm:p-6"
       >
         <div className="space-y-4">
           <div>
@@ -530,7 +575,7 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
 
         <form
           onSubmit={handleUserSubmit}
-          className="max-w-2xl rounded-xl border border-[#E5ECF3] bg-white p-6"
+          className="max-w-2xl rounded-xl border border-[#E5ECF3] bg-white p-4 sm:p-6"
         >
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
@@ -693,8 +738,7 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
         <div className="flex items-center gap-2">
           <button
             onClick={onOpenChangePassword}
-            disabled={isOffline}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EE] bg-white px-3.5 py-2 text-xs font-medium text-[#334B63] hover:border-[#79B3DB] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EE] bg-white px-3.5 py-2 text-xs font-medium text-[#334B63] hover:border-[#79B3DB]"
           >
             <KeyRound className="h-3.5 w-3.5 text-[#4F94C4]" />
             {t('users.changePass')}
@@ -702,8 +746,7 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
           {isSuperAdmin && (
             <button
               onClick={openCreateUser}
-              disabled={isOffline}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E6FA3] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1E4E79] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E6FA3] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1E4E79]"
             >
               <Plus className="h-3.5 w-3.5" />
               {t('users.create')}
@@ -712,13 +755,102 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
         </div>
       </div>
 
-      {/* User Accounts Table (Add, Edit, Toggle, Delete) */}
-      <div className="overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white">
-        <div className="border-b border-[#EEF3F8] px-5 py-3.5">
+      {/* User Accounts Table / Mobile Cards (Add, Edit, Toggle, Delete) */}
+      <div className="rounded-xl border border-[#E5ECF3] bg-white">
+        <div className="border-b border-[#EEF3F8] px-4 py-3 sm:px-5 sm:py-3.5">
           <h2 className="text-sm font-semibold text-[#112336]">
             Staff User Accounts ({users.length})
           </h2>
         </div>
+
+        {/* Mobile User Cards */}
+        <div className="divide-y divide-[#F1F5F9] md:hidden">
+          {users.map((u) => (
+            <div key={u.id} className="space-y-2.5 p-4 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-semibold text-[#112336]">{u.fullName}</div>
+                  <div className="text-[11px] text-[#8396A8]">{u.title}</div>
+                  <div className="font-mono-tech mt-0.5 break-all text-[11px] text-[#475D73]">
+                    {u.email}
+                  </div>
+                </div>
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                    u.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                  }`}
+                >
+                  {u.isActive ? (
+                    <UserCheck className="h-3 w-3" />
+                  ) : (
+                    <UserX className="h-3 w-3" />
+                  )}
+                  {u.isActive ? 'Active' : 'Disabled'}
+                </span>
+              </div>
+              <div className="font-mono-tech text-[11px] font-medium text-[#2E6FA3]">
+                {u.role}
+              </div>
+              {isSuperAdmin && (
+                <div className="flex flex-wrap items-center gap-2 border-t border-[#F1F5F9] pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => openEditUser(u)}
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-2 font-medium text-[#475D73]"
+                  >
+                    <Pencil className="h-3 w-3" />
+                    {t('common.edit')}
+                  </button>
+                  {u.id === currentUserId ? (
+                    <span className="px-2 text-[#8396A8]">Current</span>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => onToggleUser(u.id)}
+                        className="rounded-lg border border-[#DCE5EE] bg-white px-3 py-2 font-medium text-[#546A80]"
+                      >
+                        {u.isActive ? 'Disable' : 'Activate'}
+                      </button>
+                      {confirmDeleteUserId === u.id ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onDeleteUser(u.id);
+                              setConfirmDeleteUserId(null);
+                            }}
+                            className="rounded-lg bg-rose-600 px-3 py-2 font-semibold text-white"
+                          >
+                            {t('common.confirmDelete')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteUserId(null)}
+                            className="rounded-lg border border-[#DCE5EE] px-2.5 py-2 text-[#64788E]"
+                          >
+                            {t('inv.cancel')}
+                          </button>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteUserId(u.id)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-2 font-medium text-rose-700"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          {t('common.delete')}
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-start text-xs">
           <thead>
             <tr className="border-b border-[#EEF3F8] text-[#64788E]">
@@ -759,9 +891,8 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
                     <div className="inline-flex items-center justify-end gap-1.5">
                       <button
                         type="button"
-                        disabled={isOffline}
                         onClick={() => openEditUser(u)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1 font-medium text-[#475D73] hover:border-[#79B3DB] hover:text-[#112336] disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1 font-medium text-[#475D73] hover:border-[#79B3DB] hover:text-[#112336]"
                       >
                         <Pencil className="h-3 w-3" />
                         {t('common.edit')}
@@ -772,9 +903,8 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
                         <>
                           <button
                             type="button"
-                            disabled={isOffline}
                             onClick={() => onToggleUser(u.id)}
-                            className="rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1 font-medium text-[#546A80] hover:border-[#79B3DB] hover:text-[#112336] disabled:opacity-50"
+                            className="rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1 font-medium text-[#546A80] hover:border-[#79B3DB] hover:text-[#112336]"
                           >
                             {u.isActive ? 'Disable' : 'Activate'}
                           </button>
@@ -782,7 +912,6 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
                             <>
                               <button
                                 type="button"
-                                disabled={isOffline}
                                 onClick={() => {
                                   onDeleteUser(u.id);
                                   setConfirmDeleteUserId(null);
@@ -802,9 +931,8 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
                           ) : (
                             <button
                               type="button"
-                              disabled={isOffline}
                               onClick={() => setConfirmDeleteUserId(u.id)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1 font-medium text-rose-700 hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1 font-medium text-rose-700 hover:border-rose-300 hover:bg-rose-50"
                             >
                               <Trash2 className="h-3 w-3" />
                               {t('common.delete')}
@@ -819,11 +947,47 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
-      {/* RBAC Matrix */}
-      <div className="overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white">
-        <table className="w-full text-left text-xs">
+      {/* RBAC Matrix — Mobile Cards */}
+      <div className="space-y-2.5 md:hidden">
+        <div className="px-0.5 text-xs font-semibold text-[#112336]">Role Access Matrix</div>
+        {matrix.map((row) => (
+          <div
+            key={row.module}
+            className="rounded-xl border border-[#E5ECF3] bg-white p-3.5 text-xs shadow-2xs"
+          >
+            <div className="font-semibold text-[#112336]">{row.module}</div>
+            <div className="mt-2.5 grid grid-cols-2 gap-2 text-[11px]">
+              <div className="rounded-lg bg-[#F2F8FC] px-2.5 py-1.5">
+                <div className="text-[10px] text-[#64788E]">Super Admin</div>
+                <div className="font-semibold text-[#1E4E79]">{row.SUPER_ADMIN}</div>
+              </div>
+              <div className="rounded-lg bg-[#FAFBFD] px-2.5 py-1.5">
+                <div className="text-[10px] text-[#64788E]">Admin</div>
+                <div className="font-medium text-[#334B63]">{row.ADMIN}</div>
+              </div>
+              <div className="rounded-lg bg-[#FAFBFD] px-2.5 py-1.5">
+                <div className="text-[10px] text-[#64788E]">Accountant</div>
+                <div className="font-medium text-[#334B63]">{row.ACCOUNTANT}</div>
+              </div>
+              <div className="rounded-lg bg-[#FAFBFD] px-2.5 py-1.5">
+                <div className="text-[10px] text-[#64788E]">Designer</div>
+                <div className="font-medium text-[#334B63]">{row.DESIGNER}</div>
+              </div>
+              <div className="col-span-2 rounded-lg bg-[#FAFBFD] px-2.5 py-1.5">
+                <div className="text-[10px] text-[#64788E]">Machine Operator</div>
+                <div className="font-medium text-[#334B63]">{row.MACHINE_OPERATOR}</div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* RBAC Matrix — Desktop Table */}
+      <div className="hidden overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white md:block">
+        <table className="w-full min-w-[600px] text-left text-xs">
           <thead>
             <tr className="border-b border-[#EEF3F8] text-[#64788E]">
               <th className="px-5 py-3 font-medium">Module</th>
@@ -867,8 +1031,8 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
         });
 
         return (
-          <div className="overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF3F8] px-5 py-4">
+          <div className="rounded-xl border border-[#E5ECF3] bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF3F8] px-4 py-3.5 sm:px-5 sm:py-4">
               <div>
                 <h2 className="text-sm font-semibold text-[#112336]">
                   Immutable Audit Trail ({filteredLogs.length})
@@ -880,7 +1044,7 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  disabled={isOffline || verifyingChain}
+                  disabled={verifyingChain}
                   onClick={async () => {
                     setVerifyingChain(true);
                     const report = await onVerifyAuditChain();
@@ -894,9 +1058,8 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
                 </button>
                 <button
                   type="button"
-                  disabled={isOffline}
                   onClick={() => onExportAuditCsv(auditCategory)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EE] bg-white px-3 py-1.5 text-xs font-medium text-[#334B63] hover:border-[#79B3DB] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EE] bg-white px-3 py-1.5 text-xs font-medium text-[#334B63] hover:border-[#79B3DB]"
                 >
                   <Download className="h-3.5 w-3.5 text-[#4F94C4]" />
                   Export CSV
@@ -934,8 +1097,8 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
               </div>
             )}
 
-            <div className="flex flex-col gap-3 border-b border-[#EEF3F8] bg-[#FAFBFD] px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap gap-1">
+            <div className="flex flex-col gap-3 border-b border-[#EEF3F8] bg-[#FAFBFD] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              <div className="no-scrollbar flex gap-1 overflow-x-auto pb-0.5">
                 {[
                   { id: 'ALL', label: 'All' },
                   { id: 'FINANCE', label: 'Finance & Payments' },
@@ -949,7 +1112,7 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
                     key={pill.id}
                     type="button"
                     onClick={() => setAuditCategory(pill.id)}
-                    className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
+                    className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[11px] font-medium transition sm:py-1 ${
                       auditCategory === pill.id
                         ? 'bg-[#EBF4FB] font-semibold text-[#1E4E79]'
                         : 'text-[#64788E] hover:text-[#112336]'
@@ -960,16 +1123,122 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
                 ))}
               </div>
               <div className="relative w-full sm:w-56">
-                <Search className="absolute top-2 start-2.5 h-3.5 w-3.5 text-[#94A4B5]" />
+                <Search className="absolute top-2.5 start-2.5 h-3.5 w-3.5 text-[#94A4B5] sm:top-2" />
                 <input
                   value={auditSearch}
                   onChange={(e) => setAuditSearch(e.target.value)}
                   placeholder="Search invoice, actor, event..."
-                  className="w-full rounded-lg border border-[#E5ECF3] bg-white py-1 pe-3 ps-8 text-xs focus:border-[#79B3DB] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E5ECF3] bg-white py-1.5 pe-3 ps-8 text-xs focus:border-[#79B3DB] focus:outline-none sm:py-1"
                 />
               </div>
             </div>
 
+            {/* Mobile Audit Trail Cards */}
+            <div className="divide-y divide-[#F1F5F9] md:hidden">
+              {filteredLogs.length === 0 ? (
+                <div className="px-4 py-6 text-center text-xs text-[#8396A8]">
+                  No audit entries match the current filter.
+                </div>
+              ) : (
+                filteredLogs.map((log) => {
+                  const isExpanded = expandedAuditId === log.id;
+                  const hasDetails = Boolean(
+                    log.beforeState || log.afterState || log.entryHash || log.ipAddress
+                  );
+                  const sevDot =
+                    log.severity === 'critical'
+                      ? 'bg-rose-500'
+                      : log.severity === 'warning'
+                      ? 'bg-amber-500'
+                      : log.severity === 'success'
+                      ? 'bg-emerald-500'
+                      : 'bg-[#79B3DB]';
+
+                  return (
+                    <div key={log.id} className="text-xs">
+                      <div
+                        onClick={() =>
+                          hasDetails && setExpandedAuditId(isExpanded ? null : log.id)
+                        }
+                        className={`space-y-1.5 p-3.5 ${hasDetails ? 'cursor-pointer active:bg-[#FAFBFD]' : ''}`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 rounded bg-[#F5F8FB] px-2 py-0.5 font-mono-tech text-[10px] font-semibold text-[#334B63]">
+                            <span className={`h-1.5 w-1.5 rounded-full ${sevDot}`} />
+                            {log.category || 'SYSTEM'}
+                          </span>
+                          <span className="font-mono-tech text-[10px] text-[#8396A8]">
+                            {log.timestamp}
+                            {log.seq ? ` · #${log.seq}` : ''}
+                          </span>
+                        </div>
+                        <div className="text-[#112336]">{log.action}</div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                          <span className="text-[#64788E]">
+                            {log.actor} ·{' '}
+                            <span className="font-mono-tech text-[#2E6FA3]">{log.target}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-mono-tech font-semibold text-[#112336]">
+                            {typeof log.amountPkr === 'number'
+                              ? `PKR ${log.amountPkr.toLocaleString()}`
+                              : ''}
+                            {hasDetails &&
+                              (isExpanded ? (
+                                <ChevronDown className="h-3.5 w-3.5 text-[#94A4B5]" />
+                              ) : (
+                                <ChevronRight className="h-3.5 w-3.5 text-[#94A4B5]" />
+                              ))}
+                          </span>
+                        </div>
+                      </div>
+
+                      {isExpanded && (
+                        <div className="space-y-2.5 border-t border-[#EEF3F8] bg-[#FAFBFD] px-3.5 py-3 text-[11px]">
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-[#546A80]">
+                            <span>
+                              <strong className="text-[#112336]">Event:</strong>{' '}
+                              <span className="font-mono-tech">{log.eventCode || 'GENERAL'}</span>
+                            </span>
+                            {log.actorEmail && (
+                              <span className="break-all">
+                                <strong className="text-[#112336]">Email:</strong>{' '}
+                                <span className="font-mono-tech">{log.actorEmail}</span>
+                              </span>
+                            )}
+                            {log.entryHash && (
+                              <span>
+                                <strong className="text-[#112336]">SHA-256:</strong>{' '}
+                                <span className="font-mono-tech text-[#2E6FA3]">
+                                  {log.entryHash.slice(0, 16)}…
+                                </span>
+                              </span>
+                            )}
+                          </div>
+                          {log.beforeState && (
+                            <div className="rounded-lg border border-[#E5ECF3] bg-white p-2.5">
+                              <div className="mb-1 font-semibold text-[#64788E]">Before State</div>
+                              <pre className="font-mono-tech max-h-40 overflow-auto whitespace-pre-wrap text-[10px] text-[#475D73]">
+                                {JSON.stringify(log.beforeState, null, 2)}
+                              </pre>
+                            </div>
+                          )}
+                          {log.afterState && (
+                            <div className="rounded-lg border border-[#E5ECF3] bg-white p-2.5">
+                              <div className="mb-1 font-semibold text-[#1E4E79]">After State</div>
+                              <pre className="font-mono-tech max-h-40 overflow-auto whitespace-pre-wrap text-[10px] text-[#112336]">
+                                {JSON.stringify(log.afterState, null, 2)}
+                              </pre>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-start text-xs">
               <thead>
                 <tr className="border-b border-[#EEF3F8] text-[#64788E]">
@@ -1113,6 +1382,7 @@ export const RolesAndAuditView: React.FC<RolesProps> = ({
                 )}
               </tbody>
             </table>
+            </div>
           </div>
         );
       })()}

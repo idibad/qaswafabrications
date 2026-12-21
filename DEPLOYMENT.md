@@ -1,44 +1,86 @@
-# Qaswa Fabrications — Production Deployment Guide & Go-Live Checklist (100% Windows)
+# Qaswa Fabrications — Production Deployment & Update Guide (100% Windows)
 
-This document provides the complete step-by-step **100% Windows-native** deployment process (Windows 10 / Windows 11 / Windows Server — **no Linux machine required anywhere**) and sign-off checklist for launching **Qaswa Fabrications** (`qaswafabrications.com`) on your **Hybrid Shared Hosting + Reserved Windows Office Server PC + Windows AORE Fiber Laser PC** infrastructure.
+This guide covers the complete **Windows-native** deployment, **AES-256-GCM encrypted & hardware-licensed client installation**, and **one-command remote/local update workflow** for **Qaswa Fabrications**.
 
 ---
 
 ## 1. Production Architecture Overview
 
-- **Shared Hosting (`public_html/`):** Hosts the static React + PWA frontend (`qaswafabrications.com`) with bilingual English / **قصوۃ** Urdu RTL and Workbox offline Service Worker (`sw.js`).
-- **Reserved Always-On Office Server PC (Windows):** Runs PostgreSQL 18, Fastify 5 API (`0.0.0.0:4000`), Local SSD Document Vault (`backend/storage/`), and dual-layer tamper-evident SHA-256 audit logs (`backend/storage/audit-logs/*.jsonl`).
+- **Shared Hosting (`public_html/`):** Hosts the mobile-optimized React + PWA frontend (`qaswafabrications.com`) with bilingual English / **قصوۃ** Urdu RTL, Workbox offline Service Worker (`sw.js`), and the signed release feed (`https://qaswafabrications.com/releases/`).
+- **Client Local Office Server PC (Windows):** Runs PostgreSQL 18, the **AES-256-GCM encrypted** Fastify 5 API (`runtime/app.qaswa.enc` executed strictly in RAM by `runtime/launcher.cjs`), Local SSD Document Vault (`storage/`), and SHA-256 hash-chained audit logs (`storage/audit-logs/*.jsonl`). **Zero plain-text source code exists on the client PC.**
+- **Hardware-Bound Licensing (`license.qaswa`):** Signed with your **Ed25519 private key** and bound to the client PC's Windows Hardware Fingerprint (`QF-XXXX-XXXX-XXXX-XXXX`). Copying the system to another PC or editing any protected file blocks startup immediately.
 - **Cloudflare Tunnel (`cloudflared`):** Exposes `https://api.qaswafabrications.com` → `http://localhost:4000` with free SSL and **zero router port forwarding or static public IP**.
-- **AORE Fiber Laser PC (Gigabit LAN):** Runs `QaswaBridge` connected to `http://<OFFICE-SERVER-LAN-IP>:4000`. All CAD files remain on the Main Office Server (`backend/storage/`). Machine Operators have **no download access** — clicking **Open in CypCut** (`http://127.0.0.1:47821/open`) verifies the ≥50% payment gate and launches `CypCut.exe` either directly from an optional read-only Main Server SMB share (`directSharePath`) or via an on-demand read-only temp cache (`%TEMP%\qaswa-cypcut-temp`) that is **automatically deleted** on job completion (`POST /cleanup`) or payment reversal (`PAYMENT_HOLD`). Physical safety interlock — operator always starts cutting manually at the console.
+- **AORE Fiber Laser PC (Gigabit LAN):** Runs the encrypted `QaswaBridge` (`runtime/bridge.qaswa.enc` via `Start-CypCut-Bridge.bat`) connected to `http://<OFFICE-SERVER-LAN-IP>:4000`. CAD files stay on the Main Office Server; local temp copies auto-delete on job completion or payment hold.
 
 ---
 
-## 2. Phase 1 — Reserved Office Server PC Setup
+## 2. Client Local Server Dependencies
 
-> **Important:** Connect the Office Server PC to a **UPS battery backup** and a **wired Gigabit Ethernet cable** on the same workshop router/switch as the AORE Fiber Laser PC.
+Install these on the **Client Office Server PC** (Windows 10 / 11 / Windows Server):
 
-### Step 1.1 — OS & Power Hardening (Windows)
-1. Assign a **static LAN IP** on the workshop router (DHCP reservation) — e.g., `192.168.100.50` (note this exact IP for Phase 4).
-2. Open **Control Panel → Power Options** and set **Turn off display / Put the computer to sleep → Never** (High Performance plan).
-3. Verify prerequisites in PowerShell:
+| # | Dependency | Version | Install Command (Admin PowerShell) |
+|---|---|---|---|
+| 1 | **Node.js (LTS)** | `v20.x` or `v22.x` | `winget install OpenJS.NodeJS.LTS` |
+| 2 | **PostgreSQL** | `v16` or `v18` | `winget install PostgreSQL.PostgreSQL.18` |
+| 3 | **Cloudflare Tunnel** | Latest | `winget install Cloudflare.cloudflared` |
+| 4 | **VC++ Redistributable** *(if missing)* | 2015–2022 (x64) | `winget install Microsoft.VCRedist.2015+.x64` |
+
+*(On the separate **AORE Fiber Laser PC**, only **Node.js LTS** is required — `bridge.qaswa.enc` has zero npm dependencies.)*
+
+Verify prerequisites in PowerShell:
+```powershell
+node --version
+npm --version
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" --version
+cloudflared --version
+```
+
+---
+
+## 3. Vendor Setup (One-Time on Your Dev PC)
+
+1. Generate your vendor Ed25519 signing key pair & AES-256 master key (already done if `vendor-keys/` exists):
    ```powershell
-   node --version        # Must be v20.x or newer
-   npm --version         # v10.x
-   & "C:\Program Files\PostgreSQL\18\bin\psql.exe" --version
+   node ops/release/init-keys.mjs
    ```
+2. **Back up `vendor-keys/` securely offline** (password manager / encrypted USB).
+   - `vendor-keys/` is excluded from git via `.gitignore`.
+   - **NEVER copy `vendor-private.pem` or `bundle-master.key` to any client PC.**
 
-### Step 1.2 — Rotate Production Secrets & Configure `backend/.env`
-1. Generate two cryptographically strong random secrets in PowerShell:
+---
+
+## 4. Phase 1 — Onboarding & Installing on a Client Office Server PC
+
+> **Hardware Tip:** Connect the Office Server PC to a **UPS battery backup**, assign a **static LAN IP** on the workshop router (e.g., `192.168.100.50`), and set **Control Panel → Power Options → Sleep/Hibernate = Never**.
+
+### Step 1.1 — Build a Source-Free Client Package (Your Dev PC)
+```powershell
+.\ops\build-client-package.ps1 -ClientName "Qaswa Lahore" -Version "1.1.0"
+```
+This creates `client-packages\Qaswa_Lahore\` containing **only** the encrypted `runtime\`, `Get-Machine-ID.bat`, `Update-Qaswa.bat`, `install-qaswa-client.ps1`, `Start-CypCut-Bridge.bat`, and `.env.example` (**zero source code**).
+
+Copy `client-packages\Qaswa_Lahore\` to `C:\QaswaServer\` on the client's Office Server PC.
+
+### Step 1.2 — Bind Hardware License (`license.qaswa`)
+1. On the **Client Office Server PC**, double-click `C:\QaswaServer\Get-Machine-ID.bat`. It displays and copies their Hardware ID (e.g., `QF-A743-AF05-6309-37CE`).
+2. On **your Dev PC**, issue their signed license:
    ```powershell
-   # Run twice — use #1 for JWT_SECRET, #2 for BRIDGE_TOKEN
+   node ops/release/issue-license.mjs --client "Qaswa Lahore" --machine "QF-A743-AF05-6309-37CE" --out ".\license.qaswa"
+   ```
+   *(Optional: add `--expires "2027-12-31"` for annual/subscription licensing.)*
+3. Copy `license.qaswa` into `C:\QaswaServer\license.qaswa` on the client PC.
+
+### Step 1.3 — Configure PostgreSQL & `.env` (Client Office Server PC)
+1. Create the database & set a strong PostgreSQL password:
+   ```powershell
+   & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -c "CREATE DATABASE qaswa_fabrications;"
+   ```
+2. Generate two 96-character random hex secrets in PowerShell:
+   ```powershell
+   # Run twice — #1 for JWT_SECRET, #2 for BRIDGE_TOKEN
    -join ((1..48) | ForEach-Object { '{0:x2}' -f (Get-Random -Maximum 256) })
    ```
-2. Change the PostgreSQL `postgres` user password from the dev password (`1234`) to a strong production password:
-   ```powershell
-   $env:PGPASSWORD="1234"
-   "ALTER USER postgres WITH PASSWORD 'YOUR_STRONG_PG_PASSWORD';" | & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d postgres
-   ```
-3. Update `C:\Users\ibads\Desktop\qaswafabrication\backend\.env`:
+3. Copy `C:\QaswaServer\.env.example` to `C:\QaswaServer\.env` and fill in production values:
    ```env
    DATABASE_URL="postgresql://postgres:YOUR_STRONG_PG_PASSWORD@localhost:5432/qaswa_fabrications?schema=public"
    PORT=4000
@@ -49,43 +91,35 @@ This document provides the complete step-by-step **100% Windows-native** deploym
    STORAGE_DIR="./storage"
    ```
 
-### Step 1.3 — Push Schema, Seed Initial Accounts & Build Backend
+### Step 1.4 — Run the One-Click Client Installer (Admin PowerShell)
+Run in an **Administrator PowerShell** on the Client Office Server PC:
 ```powershell
-Set-Location "C:\Users\ibads\Desktop\qaswafabrication\backend"
-npm install
-npx prisma db push
-npx prisma generate
-npm run db:seed    # Only on a brand-new empty database; skip if DB already has live data
-npm run build
+powershell -ExecutionPolicy Bypass -File C:\QaswaServer\install-qaswa-client.ps1 -InstallRoot "C:\QaswaServer" -EnableAutoUpdate
 ```
+This automatically:
+- Verifies `license.qaswa` (Ed25519 + Hardware ID) and encrypted runtime integrity.
+- Installs production-only `node_modules` inside `runtime\` and pushes the Prisma schema to PostgreSQL.
+- Opens Windows Firewall TCP `4000` (Private LAN only).
+- Registers **`Qaswa Fabrications API`** in Windows Task Scheduler (boots as `SYSTEM` before login, auto-restarts on crash).
+- Registers **`Qaswa Auto-Updater`** nightly at **3:00 AM** (omit `-EnableAutoUpdate` if you prefer manual updates via `Update-Qaswa.bat`).
 
-### Step 1.4 & 1.5 — Native Windows Firewall + Auto-Start at Boot (No Linux, No PM2 Needed)
-Run our built-in **100% native Windows Task Scheduler installer** once in an **Administrator PowerShell** (opens Windows Firewall TCP `4000` for your workshop LAN, registers the Fastify API to boot automatically as a Windows `SYSTEM` task with auto-restart on crash, and schedules the 2:00 AM nightly backup):
-```powershell
-powershell -ExecutionPolicy Bypass -File C:\Users\ibads\Desktop\qaswafabrication\ops\install-windows-autostart.ps1 -BackupRoot "E:\QaswaBackups" -PgPassword "YOUR_STRONG_PG_PASSWORD"
-Start-ScheduledTask -TaskName "Qaswa Fabrications API"
-```
-Verify health locally in PowerShell:
+Verify locally:
 ```powershell
 Invoke-RestMethod http://localhost:4000/api/health
 ```
+Expected response includes `"ok": true`, `"version": "1.1.0"`, and `"licensedTo": "Qaswa Lahore"`.
 
 ---
 
-## 3. Phase 2 — Remote HTTPS Access via Cloudflare Tunnel
+## 5. Phase 2 — Remote HTTPS Access via Cloudflare Tunnel
 
-1. Ensure your domain DNS (`qaswafabrications.com`) is managed on a free Cloudflare account (keeping your existing `A` record pointed to your Shared Hosting IP for the main website).
-2. On the Office Server PC, install `cloudflared`:
-   ```powershell
-   winget install --id Cloudflare.cloudflared
-   ```
-3. Authenticate and create the tunnel:
+1. On the Client Office Server PC:
    ```powershell
    cloudflared tunnel login
    cloudflared tunnel create qaswa-api
    cloudflared tunnel route dns qaswa-api api.qaswafabrications.com
    ```
-4. Create `C:\Users\<USER>\.cloudflared\config.yml`:
+2. Create `C:\Users\<USER>\.cloudflared\config.yml`:
    ```yaml
    tunnel: <TUNNEL-UUID>
    credentials-file: C:\Users\<USER>\.cloudflared\<TUNNEL-UUID>.json
@@ -95,108 +129,86 @@ Invoke-RestMethod http://localhost:4000/api/health
        service: http://localhost:4000
      - service: http_status:404
    ```
-5. Install and start `cloudflared` as a Windows Service:
+3. Install and start `cloudflared` as a Windows Service:
    ```powershell
    cloudflared service install
    Start-Service cloudflared
    ```
-6. Verify `https://api.qaswafabrications.com/api/health` from an external device.
+4. Verify `https://api.qaswafabrications.com/api/health` from any phone or external PC.
 
 ---
 
-## 4. Phase 3 — Shared Hosting Frontend Deployment (`qaswafabrications.com`)
+## 6. Phase 3 — AORE Fiber Laser PC (`QaswaBridge`)
 
-1. Run the Shared Hosting production build script:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File C:\Users\ibads\Desktop\qaswafabrication\ops\build-shared-hosting.ps1 -ApiUrl "https://api.qaswafabrications.com"
-   ```
-2. Open cPanel **File Manager → `public_html/`** (or SFTP) and upload **all contents inside** `C:\Users\ibads\Desktop\qaswafabrication\frontend\dist\` (including the hidden `.htaccess` file, `sw.js`, and `manifest.webmanifest`).
-3. Confirm **AutoSSL / Let's Encrypt** is active and **Force HTTPS Redirect** is enabled in cPanel.
-
----
-
-## 5. Phase 4 — AORE Fiber Laser PC (`QaswaBridge`) Deployment
-
-> **Safety Interlock & File Protection:** `QaswaBridge` never stores permanent copies on the laser PC and never fires the laser. CAD files stay in the Main Office Server vault; `QaswaBridge` either opens them directly from a read-only server SMB share (`directSharePath`) or fetches a verified read-only temp copy on demand and deletes it automatically when the job is completed or held. The operator always starts cutting physically at the AORE console.
-
-1. Copy `C:\Users\ibads\Desktop\qaswafabrication\qaswa-bridge\` to `C:\QaswaBridge\` on the **AORE Fiber Laser PC**.
-2. Install Node.js 20 LTS on the AORE PC, then build:
-   ```powershell
-   Set-Location "C:\QaswaBridge"
-   npm install
-   npm run build
-   ```
-3. Edit `C:\QaswaBridge\config.json` with the Office Server's static LAN IP, exact `BRIDGE_TOKEN`, optional `directSharePath` (leave `""` to use automatic on-demand temp + auto-delete), and verified `cypCutExePath`:
+1. Copy `C:\QaswaServer\runtime\`, `Start-CypCut-Bridge.bat`, and `Get-Machine-ID.bat` to `C:\QaswaBridge\` on the **AORE Fiber Laser PC**.
+2. Run `Get-Machine-ID.bat` on the laser PC and issue a signed `license.qaswa` for the laser PC (place in `C:\QaswaBridge\license.qaswa`).
+3. Create `C:\QaswaBridge\config.json`:
    ```json
    {
      "serverUrl": "http://192.168.100.50:4000",
-     "bridgeToken": "PASTE_EXACT_BRIDGE_TOKEN_FROM_BACKEND_ENV",
+     "bridgeToken": "PASTE_EXACT_BRIDGE_TOKEN_FROM_SERVER_ENV",
      "directSharePath": "",
      "cypCutExePath": "C:\\Program Files\\CypCut\\CypCut.exe",
      "pollIntervalMs": 5000,
      "localPort": 47821
    }
    ```
-   *(Optional)* To open files directly from the Main Office Server with zero local temp copy, share `C:\Users\ibads\Desktop\qaswafabrication\backend\storage` on the Office Server as a **Read-Only** Windows network share (e.g., `QaswaVault`) and set `"directSharePath": "\\\\192.168.100.50\\QaswaVault"`.
-4. Add auto-start shortcut in `shell:startup`:
-   ```text
-   powershell.exe -WindowStyle Minimized -Command "Set-Location 'C:\QaswaBridge'; npm start"
-   ```
+4. Add a shortcut to `C:\QaswaBridge\Start-CypCut-Bridge.bat` in `shell:startup` (Win+R → `shell:startup`).
 5. Verify `http://127.0.0.1:47821/health` returns `{ "ok": true }`.
 
 ---
 
-## 6. Phase 5 — Automated Nightly 3-2-1 Backups
+## 7. Phase 4 — Automated Nightly 2:00 AM Backups
 
-Schedule `ops/backup-qaswa.ps1` daily at **2:00 AM** in an Administrator PowerShell (backs up PostgreSQL dump + `backend/storage/` CAD vault + `backend/storage/audit-logs/*.jsonl`):
+Schedule `ops/backup-qaswa.ps1` daily at **2:00 AM** (before the 3:00 AM auto-updater) in an Administrator PowerShell:
 ```powershell
-$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument '-NoProfile -ExecutionPolicy Bypass -File "C:\Users\ibads\Desktop\qaswafabrication\ops\backup-qaswa.ps1" -BackupRoot "E:\QaswaBackups" -PgPassword "YOUR_STRONG_PG_PASSWORD"'
+$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument '-NoProfile -ExecutionPolicy Bypass -File "C:\QaswaServer\backup-qaswa.ps1" -ProjectRoot "C:\QaswaServer" -BackupRoot "E:\QaswaBackups" -PgPassword "YOUR_STRONG_PG_PASSWORD"'
 $trigger = New-ScheduledTaskTrigger -Daily -At 2:00AM
 Register-ScheduledTask -TaskName "Qaswa Nightly Backup" -Action $action -Trigger $trigger -RunLevel Highest -Force
 ```
 
 ---
 
-## 7. Production Go-Live Checklist
+## 8. Publishing & Applying Future Updates
 
-### A. Security & Credentials
-- [ ] Changed PostgreSQL `postgres` password from `1234` and updated `backend/.env` + backup task.
-- [ ] Rotated `JWT_SECRET` (96-char hex) in `backend/.env`.
-- [ ] Rotated `BRIDGE_TOKEN` (96-char hex) in `backend/.env` and mirrored it in `qaswa-bridge/config.json`.
-- [ ] Restricted `CORS_ORIGIN` in `backend/.env` to `https://qaswafabrications.com,https://www.qaswafabrications.com`.
-- [ ] Changed the default password (`Qaswa@2026!`) on all 5 initial staff accounts via **Change Password**.
-- [ ] Verified failed login attempts log `LOGIN_FAILED` with IP address in **Immutable Audit Trail**.
+### Vendor Side — Single Command to Update Everything
+From your Dev PC, run:
+```powershell
+.\ops\publish-release.ps1 -Version "1.2.0" -Notes "Summary of changes"
+```
+This builds, AES-256-GCM encrypts, and Ed25519 signs the backend + bridge, deploys the updated frontend to `https://qaswafabrications.com`, and publishes the signed release archive + `latest.json` to `https://qaswafabrications.com/releases/`.
 
-### B. Office Server & Remote Tunnel
-- [ ] Reserved static LAN IP for Office Server PC and connected UPS battery backup.
-- [ ] Disabled Windows Sleep/Hibernate (`Never`).
-- [ ] `Qaswa Fabrications API` registered via `ops/install-windows-autostart.ps1` in Windows Task Scheduler and verified auto-start after rebooting the Windows PC.
-- [ ] `cloudflared` service running and `https://api.qaswafabrications.com/api/health` returns `{"ok":true}`.
-- [ ] Windows Firewall allows TCP `4000` on Private LAN only; zero router ports exposed publicly.
+Optional flags:
+- `-SkipFrontend` — publish backend/bridge update only (skip Shared Hosting frontend deploy).
+- `-LocalOnly` — build offline USB release (`releases/qaswa-release-X.Y.Z.zip` + `releases/latest.json`) without uploading.
 
-### C. Shared Hosting Website & Bilingual PWA
-- [ ] Built `frontend/dist/` using `ops/build-shared-hosting.ps1` and uploaded all contents (including `.htaccess`) to `public_html/`.
-- [ ] `https://qaswafabrications.com` loads over valid HTTPS with zero console or CORS errors.
-- [ ] Verified **EN | اردو** toggle renders English (`IBM Plex Sans`) and Urdu RTL (`IBM Plex Sans Arabic`, **قصوۃ فیبریکیشنز**) cleanly on Website, Login, and Dashboard.
-- [ ] Tested live RFQ submission with file attachment and confirmed receipt in **Website CMS & RFQs**.
-- [ ] Verified PWA offline mode & IndexedDB sync recovery on reconnect.
+### Client Side — 3 Ways to Apply the Update
+1. **Automatic (Zero-Touch):** If installed with `-EnableAutoUpdate`, the client server checks and updates automatically at **3:00 AM** daily.
+2. **One Double-Click (Online):** Double-click `C:\QaswaServer\Update-Qaswa.bat` anytime to update immediately.
+3. **Offline USB:** Copy `qaswa-release-X.Y.Z.zip` and `latest.json` onto a USB drive, then drag and drop the `.zip` onto `Update-Qaswa.bat`.
 
-### D. Finance, Master Rates & 50% CypCut Gate
-- [ ] Super Admin / Admin populated real workshop pricing in **Basic Rate Setup** (`Material`, `Gauge`, `CNC Cutting / CNC Bending`, `PKR / rft`).
-- [ ] Tested Quotation Create → Edit → Convert to Invoice → A4 PDF Print.
-- [ ] Uploaded a CAD Shop Drawing as Designer linked to an invoice (without seeing prices) → verified it auto-queues in **CypCut Queue** under `PAYMENT_HOLD`.
-- [ ] Logged a payment as Accountant → verified it queues in **Bill Confirmations** as `Pending` and keeps CypCut locked.
-- [ ] Confirmed ≥50% deposit as Admin → verified CypCut auto-releases the job on the Main Server Vault.
-- [ ] Signed in as Machine Operator → verified **Documents** tab and file downloads are completely blocked, and **Open in CypCut** opens the file safely in `CypCut.exe` (via direct server share or read-only temp copy).
-- [ ] Clicked **Mark Completed** (or reversed payment below 50%) → verified any local temp file is automatically deleted from the AORE PC.
+**Built-in Safety:** Every update verifies the **Ed25519 signature + SHA-256** before extracting, never touches `.env`, `storage/`, `license.qaswa`, or PostgreSQL data, runs Prisma schema sync, and **automatically rolls back** to `runtime.prev\` if `/api/health` fails after restart.
 
-### E. Tamper-Evident Audit Logs & Backups
-- [ ] Clicked **Verify SHA-256 Chain** in **Users, Roles & Audit** → confirmed `Cryptographic chain verified (0 tampering detected)`.
-- [ ] Verified **Before State / After State** JSON diffs, PKR amounts, and **Export CSV** on both **Immutable Audit Trail** and **Bill Confirmations**.
-- [ ] Confirmed monthly `.jsonl` audit log files write to `backend/storage/audit-logs/`.
-- [ ] Ran `ops/backup-qaswa.ps1` once manually and verified `.dump` + `vault-mirror` on external backup drive; scheduled nightly 2:00 AM task.
+---
 
-### F. Staff Onboarding & Handover
-- [ ] Created individual accounts in **Users, Roles & Audit** (no shared Super Admin logins).
-- [ ] Verified RBAC module isolation across all 5 roles (`SUPER_ADMIN`, `ADMIN`, `ACCOUNTANT`, `DESIGNER`, `MACHINE_OPERATOR`).
-- [ ] Removed all test quotations/invoices before live Day-1 launch.
+## 9. Production Go-Live Checklist
+
+### A. Security, Licensing & Credentials
+- [ ] `vendor-keys/` backed up securely offline on Dev PC (never copied to client PCs).
+- [ ] Client Office Server PC running from encrypted `runtime/launcher.cjs` (zero `src/` files on disk).
+- [ ] Signed `license.qaswa` bound to client's Hardware ID and verified via `node runtime/launcher.cjs --verify-only`.
+- [ ] Rotated PostgreSQL password, `JWT_SECRET` (96-char hex), and `BRIDGE_TOKEN` (96-char hex) in `.env`.
+- [ ] Changed default password (`Qaswa@2026!`) on all initial staff accounts via **Change Password**.
+
+### B. Office Server, Remote Tunnel & Updates
+- [ ] Static LAN IP assigned, UPS connected, Windows Sleep/Hibernate disabled.
+- [ ] `Qaswa Fabrications API` task running and survives PC reboot.
+- [ ] `cloudflared` service running and `https://api.qaswafabrications.com/api/health` returns `ok: true` with current `version` and `licensedTo`.
+- [ ] Tested `Update-Qaswa.bat` (or confirmed `Qaswa Auto-Updater` 3:00 AM task is registered).
+
+### C. Frontend, Mobile Dashboard & 50% CypCut Gate
+- [ ] Verified `https://qaswafabrications.com` on both desktop and mobile (bottom nav bar, mobile cards, EN / اردو RTL).
+- [ ] Tested Quotation → Invoice → Accountant Payment → Admin ≥50% Confirmation → CypCut auto-release.
+- [ ] Verified Machine Operator cannot download files (`HTTP 403`) and **Open in CypCut** launches `CypCut.exe` cleanly.
+- [ ] Clicked **Verify SHA-256 Chain** in **Users, Roles & Audit** → confirmed `0 tampering detected`.
+- [ ] Tested nightly 2:00 AM backup task to external drive.

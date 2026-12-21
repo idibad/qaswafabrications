@@ -6,6 +6,7 @@ import {
   CypCutJob,
   DocumentItem,
   Invoice,
+  LaserMachine,
   StaffMember,
   UserRole,
   WebsiteInquiry,
@@ -496,11 +497,27 @@ export const INITIAL_DOCUMENTS: DocumentItem[] = [
   },
 ];
 
+export const INITIAL_LASER_MACHINES: LaserMachine[] = [
+  {
+    id: 'laser-1',
+    code: 'LASER-01',
+    name: 'AORE Fiber Laser #1 (CypCutE)',
+    powerKw: '3 kW',
+    bedSize: '3000 × 1500 mm',
+    isActive: true,
+    usbStorageEnabled: false,
+    usbUpdatedBy: 'System Security Default',
+    usbReason: 'USB flash drives blocked by default — Admin privileges required',
+    usbEnforcedState: 'UNKNOWN',
+  },
+];
+
 export const INITIAL_CYPCUT_JOBS: CypCutJob[] = [
   {
     id: 'job-1',
     jobCode: 'JOB-2026-0411',
-    machineName: 'AORE Fiber Laser (CypCut)',
+    machineId: 'laser-1',
+    machineName: 'AORE Fiber Laser #1 (CypCut)',
     documentId: 'doc-1',
     filename: 'JOB-0411_Doors_MS-3mm.lxds',
     checksum: 'sha256:9f84c2e1...41ab',
@@ -518,7 +535,8 @@ export const INITIAL_CYPCUT_JOBS: CypCutJob[] = [
   {
     id: 'job-2',
     jobCode: 'JOB-2026-0412',
-    machineName: 'AORE Fiber Laser (CypCut)',
+    machineId: 'laser-2',
+    machineName: 'AORE Fiber Laser #2 (CypCut)',
     documentId: 'doc-2',
     filename: 'JOB-0412_Facade_MS-3mm.dxf',
     checksum: 'sha256:3d19a7b4...88ef',
@@ -534,7 +552,8 @@ export const INITIAL_CYPCUT_JOBS: CypCutJob[] = [
   {
     id: 'job-3',
     jobCode: 'JOB-2026-0413',
-    machineName: 'AORE Fiber Laser (CypCut)',
+    machineId: 'laser-1',
+    machineName: 'AORE Fiber Laser #1 (CypCut)',
     documentId: 'doc-3',
     filename: 'JOB-0413_Railings_Grills_4mm.lxds',
     checksum: 'sha256:7b20f6c9...12cd',

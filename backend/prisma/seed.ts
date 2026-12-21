@@ -101,6 +101,30 @@ async function main() {
     });
   }
 
+  // 1b. Seed CNC Laser Machines (Multi-Machine CypCut Queue)
+  const laser1 = await prisma.laserMachine.upsert({
+    where: { code: 'LASER-01' },
+    update: {},
+    create: {
+      code: 'LASER-01',
+      name: 'AORE Fiber Laser #1 (CypCut)',
+      powerKw: '3 kW',
+      bedSize: '3000 × 1500 mm',
+      isActive: true,
+    },
+  });
+  const laser2 = await prisma.laserMachine.upsert({
+    where: { code: 'LASER-02' },
+    update: {},
+    create: {
+      code: 'LASER-02',
+      name: 'AORE Fiber Laser #2 (CypCut)',
+      powerKw: '6 kW',
+      bedSize: '3000 × 1500 mm',
+      isActive: true,
+    },
+  });
+
   // 2. Seed Basic Rates if empty
   const rateCount = await prisma.basicRate.count();
   if (rateCount === 0) {
@@ -296,7 +320,8 @@ async function main() {
       data: [
         {
           jobCode: 'JOB-2026-0411',
-          machineName: 'AORE Fiber Laser (CypCut)',
+          machineId: laser1.id,
+          machineName: laser1.name,
           documentId: doc1.id,
           filename: doc1.filename,
           checksum: doc1.checksum,
@@ -313,7 +338,8 @@ async function main() {
         },
         {
           jobCode: 'JOB-2026-0412',
-          machineName: 'AORE Fiber Laser (CypCut)',
+          machineId: laser2.id,
+          machineName: laser2.name,
           documentId: doc2.id,
           filename: doc2.filename,
           checksum: doc2.checksum,
@@ -328,7 +354,8 @@ async function main() {
         },
         {
           jobCode: 'JOB-2026-0413',
-          machineName: 'AORE Fiber Laser (CypCut)',
+          machineId: laser1.id,
+          machineName: laser1.name,
           documentId: doc3.id,
           filename: doc3.filename,
           checksum: doc3.checksum,

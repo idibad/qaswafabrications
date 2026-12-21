@@ -18,6 +18,7 @@ export async function bootstrapRoutes(app: FastifyInstance) {
       basicRates,
       invoices,
       jobs,
+      machines,
       auditLogs,
       users,
     ] = await Promise.all([
@@ -60,6 +61,7 @@ export async function bootstrapRoutes(app: FastifyInstance) {
             )
         : Promise.resolve([]),
       prisma.cypCutJob.findMany({ orderBy: { createdAt: 'desc' } }),
+      prisma.laserMachine.findMany({ orderBy: { code: 'asc' } }),
       canSeeAudit
         ? prisma.auditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 200 })
         : canSeeFinancials
@@ -98,6 +100,7 @@ export async function bootstrapRoutes(app: FastifyInstance) {
       basicRates,
       invoices,
       jobs,
+      machines,
       auditLogs,
       users,
     };

@@ -113,9 +113,26 @@ export interface Invoice {
   pendingSync?: boolean;
 }
 
+export interface LaserMachine {
+  id: string;
+  code: string;
+  name: string;
+  powerKw: string;
+  bedSize: string;
+  isActive: boolean;
+  usbStorageEnabled?: boolean;
+  usbUpdatedBy?: string | null;
+  usbUpdatedAt?: string | null;
+  usbReason?: string | null;
+  usbEnforcedState?: 'LOCKED' | 'UNLOCKED' | 'NEEDS_ADMIN' | 'UNKNOWN';
+  usbLastAckAt?: string | null;
+  usbLastError?: string | null;
+}
+
 export interface CypCutJob {
   id: string;
   jobCode: string;
+  machineId?: string | null;
   machineName: string;
   documentId: string;
   filename: string;

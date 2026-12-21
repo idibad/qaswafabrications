@@ -124,10 +124,31 @@ model Document {
   cypCutJobs      CypCutJob[]
 }
 
+model LaserMachine {
+  id                String      @id @default(cuid())
+  code              String      @unique
+  name              String      @unique
+  powerKw           String      @default("3 kW")
+  bedSize           String      @default("3000 × 1500 mm")
+  isActive          Boolean     @default(true)
+  usbStorageEnabled Boolean     @default(false)
+  usbUpdatedBy      String?
+  usbUpdatedAt      String?
+  usbReason         String?
+  usbEnforcedState  String      @default("UNKNOWN")
+  usbLastAckAt      String?
+  usbLastError      String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  jobs              CypCutJob[]
+}
+
 model CypCutJob {
   id               String           @id @default(cuid())
   jobCode          String           @unique
-  machineName      String           @default("AORE Fiber Laser (CypCut)")
+  machineId        String?
+  machine          LaserMachine?    @relation(fields: [machineId], references: [id], onDelete: SetNull)
+  machineName      String           @default("AORE Fiber Laser #1 (CypCut)")
   documentId       String
   document         Document         @relation(fields: [documentId], references: [id])
   filename         String

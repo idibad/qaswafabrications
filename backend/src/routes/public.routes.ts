@@ -8,6 +8,8 @@ export async function publicRoutes(app: FastifyInstance) {
   app.get('/api/health', async () => ({
     ok: true,
     service: 'qaswa-fabrication-backend',
+    version: process.env.QASWA_RELEASE_VERSION || 'dev',
+    licensedTo: process.env.QASWA_LICENSED_CLIENT || 'Development',
     timestamp: nowStamp(),
   }));
 

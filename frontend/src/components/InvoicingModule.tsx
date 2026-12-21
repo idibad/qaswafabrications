@@ -459,7 +459,7 @@ export const InvoicingModule: React.FC<Props> = ({
       method: newPay.method,
       reference: newPay.reference.trim() || `REF-${Math.floor(100000 + Math.random() * 900000)}`,
       date: newPay.date,
-      confirmImmediately: isAdmin && !isOffline ? newPay.confirmImmediately : false,
+      confirmImmediately: isAdmin ? newPay.confirmImmediately : false,
     });
     setActivePage('list');
     setSubTab(newPay.confirmImmediately && isAdmin ? 'invoices' : 'confirmations');
@@ -517,9 +517,9 @@ export const InvoicingModule: React.FC<Props> = ({
           )}
         </div>
 
-        <form onSubmit={handleEditorSubmit} className="space-y-6">
+        <form onSubmit={handleEditorSubmit} className="space-y-5 sm:space-y-6">
           {/* Client Details Card */}
-          <div className="rounded-xl border border-[#E5ECF3] bg-white p-6">
+          <div className="rounded-xl border border-[#E5ECF3] bg-white p-4 sm:p-6">
             <h2 className="mb-4 text-sm font-semibold text-[#112336]">Client Information</h2>
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
@@ -560,8 +560,8 @@ export const InvoicingModule: React.FC<Props> = ({
           </div>
 
           {/* Rate-Driven Line Items Card */}
-          <div className="rounded-xl border border-[#E5ECF3] bg-white p-6">
-            <div className="mb-4 flex items-center justify-between">
+          <div className="rounded-xl border border-[#E5ECF3] bg-white p-4 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold text-[#112336]">Fabrication Line Items</h2>
                 <p className="text-xs text-[#64788E]">
@@ -693,7 +693,7 @@ export const InvoicingModule: React.FC<Props> = ({
 
           {/* Situational Adjustment (+/-), Optional GST & Totals */}
           <div className="grid gap-5 lg:grid-cols-12">
-            <div className="rounded-xl border border-[#E5ECF3] bg-white p-6 lg:col-span-7">
+            <div className="rounded-xl border border-[#E5ECF3] bg-white p-4 sm:p-6 lg:col-span-7">
               <h2 className="mb-4 text-sm font-semibold text-[#112336]">
                 Adjustments &amp; Tax (Optional)
               </h2>
@@ -703,7 +703,7 @@ export const InvoicingModule: React.FC<Props> = ({
                   <label className="mb-1.5 block text-xs font-medium text-[#546A80]">
                     Situational Adjustment (+ / −)
                   </label>
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <div className="inline-flex overflow-hidden rounded-lg border border-[#DCE5EE] bg-white">
                       <button
                         type="button"
@@ -734,13 +734,13 @@ export const InvoicingModule: React.FC<Props> = ({
                       value={adjValue || ''}
                       onChange={(e) => setAdjValue(Math.max(0, Number(e.target.value)))}
                       placeholder="Amount (PKR)"
-                      className="font-mono-tech w-36 rounded-lg border border-[#DCE5EE] px-3 py-2 text-xs focus:border-[#4F94C4] focus:outline-none"
+                      className="font-mono-tech min-w-[120px] flex-1 rounded-lg border border-[#DCE5EE] px-3 py-2 text-xs focus:border-[#4F94C4] focus:outline-none sm:w-36 sm:flex-none"
                     />
                     <input
                       value={adjNote}
                       onChange={(e) => setAdjNote(e.target.value)}
                       placeholder="Reason (e.g. Urgent rush / Bulk discount)"
-                      className="min-w-[180px] flex-1 rounded-lg border border-[#DCE5EE] px-3 py-2 text-xs focus:border-[#4F94C4] focus:outline-none"
+                      className="w-full rounded-lg border border-[#DCE5EE] px-3 py-2 text-xs focus:border-[#4F94C4] focus:outline-none sm:min-w-[180px] sm:flex-1"
                     />
                   </div>
                 </div>
@@ -779,7 +779,7 @@ export const InvoicingModule: React.FC<Props> = ({
             </div>
 
             {/* Summary Box */}
-            <div className="flex flex-col justify-between rounded-xl border border-[#E5ECF3] bg-white p-6 lg:col-span-5">
+            <div className="flex flex-col justify-between rounded-xl border border-[#E5ECF3] bg-white p-4 sm:p-6 lg:col-span-5">
               <div className="space-y-2.5 text-xs">
                 <h2 className="mb-3 text-sm font-semibold text-[#112336]">Summary</h2>
                 <div className="flex justify-between text-[#546A80]">
@@ -823,20 +823,20 @@ export const InvoicingModule: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-[#EEF3F8] pt-4">
+              <div className="mt-6 flex flex-col-reverse gap-2 border-t border-[#EEF3F8] pt-4 sm:flex-row sm:items-center sm:justify-end sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
                     setActivePage('list');
                     setEditingInvoiceId(null);
                   }}
-                  className="rounded-lg border border-[#DCE5EE] px-4 py-2 text-xs font-medium text-[#546A80] hover:text-[#112336]"
+                  className="rounded-lg border border-[#DCE5EE] px-4 py-2.5 text-xs font-medium text-[#546A80] hover:text-[#112336] sm:py-2"
                 >
                   {t('inv.cancel')}
                 </button>
                 <button
                   type="submit"
-                  className="rounded-lg bg-[#2E6FA3] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E4E79]"
+                  className="rounded-lg bg-[#2E6FA3] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1E4E79] sm:py-2"
                 >
                   {isEditing ? `Update ${docType}` : `Save ${docType}`}
                 </button>
@@ -882,10 +882,10 @@ export const InvoicingModule: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid gap-5 sm:gap-6 lg:grid-cols-12">
           <form
             onSubmit={handleRecordPayment}
-            className="rounded-xl border border-[#E5ECF3] bg-white p-6 lg:col-span-7"
+            className="rounded-xl border border-[#E5ECF3] bg-white p-4 sm:p-6 lg:col-span-7"
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-[#112336]">Payment Details</h2>
@@ -966,7 +966,7 @@ export const InvoicingModule: React.FC<Props> = ({
               </div>
             </div>
 
-            {isAdmin && !isOffline && (
+            {isAdmin && (
               <div className="mt-5 rounded-lg border border-[#DCE5EE] bg-[#FAFBFD] p-3.5">
                 <label className="flex cursor-pointer items-start gap-2.5 text-xs">
                   <input
@@ -989,19 +989,19 @@ export const InvoicingModule: React.FC<Props> = ({
               </div>
             )}
 
-            <div className="mt-6 flex justify-end gap-2.5 border-t border-[#EEF3F8] pt-4">
+            <div className="mt-6 flex flex-col-reverse gap-2 border-t border-[#EEF3F8] pt-4 sm:flex-row sm:justify-end sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => setActivePage('list')}
-                className="rounded-lg border border-[#DCE5EE] px-4 py-2 text-xs font-medium text-[#546A80]"
+                className="rounded-lg border border-[#DCE5EE] px-4 py-2.5 text-xs font-medium text-[#546A80] sm:py-2"
               >
                 {t('inv.cancel')}
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-[#2E6FA3] px-5 py-2 text-xs font-semibold text-white hover:bg-[#1E4E79]"
+                className="rounded-lg bg-[#2E6FA3] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#1E4E79] sm:py-2"
               >
-                {isAdmin && newPay.confirmImmediately && !isOffline
+                {isAdmin && newPay.confirmImmediately
                   ? 'Record & Confirm Payment'
                   : 'Submit for Bill Confirmation'}
               </button>
@@ -1009,7 +1009,7 @@ export const InvoicingModule: React.FC<Props> = ({
           </form>
 
           {/* Invoice Balance & Live Gate Impact Summary */}
-          <div className="rounded-xl border border-[#E5ECF3] bg-white p-6 lg:col-span-5">
+          <div className="rounded-xl border border-[#E5ECF3] bg-white p-4 sm:p-6 lg:col-span-5">
             <h2 className="mb-4 text-sm font-semibold text-[#112336]">Bill Balance &amp; 50% Gate</h2>
             <div className="space-y-2.5 text-xs">
               <div className="flex justify-between text-[#546A80]">
@@ -1109,8 +1109,7 @@ export const InvoicingModule: React.FC<Props> = ({
             {canCreateOrRecord && (
               <button
                 onClick={() => openEditPage(selectedInvoice)}
-                disabled={isOffline}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EE] bg-white px-3 py-1.5 text-xs font-medium text-[#334B63] hover:border-[#79B3DB] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EE] bg-white px-3 py-1.5 text-xs font-medium text-[#334B63] hover:border-[#79B3DB]"
               >
                 <Pencil className="h-3.5 w-3.5" />
                 {t('common.edit')}
@@ -1146,7 +1145,7 @@ export const InvoicingModule: React.FC<Props> = ({
           </div>
         </div>
 
-        <div className="print-only-area mx-auto max-w-3xl rounded-xl border border-[#DCE5EE] bg-white p-8 sm:p-10">
+        <div className="print-only-area mx-auto max-w-3xl rounded-xl border border-[#DCE5EE] bg-white p-4 sm:p-8 lg:p-10">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5ECF3] pb-5">
             <div>
               <img
@@ -1212,7 +1211,30 @@ export const InvoicingModule: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="mt-6 overflow-x-auto">
+          {/* Mobile Line Item Cards (hidden on sm+ and print) */}
+          <div className="mt-5 space-y-2.5 sm:hidden print:hidden">
+            {selectedInvoice.items.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-lg border border-[#EEF3F8] bg-[#FAFBFD] p-3 text-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="font-semibold text-[#112336]">{item.description}</div>
+                  <div className="font-mono-tech shrink-0 font-bold text-[#112336]">
+                    PKR {(item.qty * item.unitPrice).toLocaleString()}
+                  </div>
+                </div>
+                <div className="mt-1 text-[11px] text-[#546A80]">
+                  {item.material} · <span className="font-mono-tech">{item.gauge}</span> · {item.process}
+                </div>
+                <div className="font-mono-tech mt-1 text-[11px] text-[#64788E]">
+                  {item.qty} rft × PKR {item.unitPrice.toLocaleString()}/ft
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 hidden overflow-x-auto sm:block print:block">
             <table className="w-full min-w-[540px] text-start text-xs">
               <thead>
                 <tr className="border-b border-[#E5ECF3] text-[#64788E]">
@@ -1248,7 +1270,7 @@ export const InvoicingModule: React.FC<Props> = ({
           </div>
 
           <div className="mt-6 flex justify-end">
-            <div className="w-64 space-y-1.5 text-xs">
+            <div className="w-full space-y-1.5 text-xs sm:w-64">
               <div className="flex justify-between text-[#546A80]">
                 <span>Subtotal</span>
                 <span className="font-mono-tech">
@@ -1308,7 +1330,31 @@ export const InvoicingModule: React.FC<Props> = ({
               <div className="mb-2.5 text-xs font-semibold text-[#112336]">
                 Verified Payment Receipts
               </div>
-              <table className="w-full text-start text-[11px]">
+              {/* Mobile Verified Receipts */}
+              <div className="space-y-2 sm:hidden print:hidden">
+                {confirmedPayments.map((p) => (
+                  <div
+                    key={p.id}
+                    className="rounded-lg border border-[#EEF3F8] bg-[#FAFBFD] p-3 text-[11px]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono-tech text-[#546A80]">{p.date}</span>
+                      <span className="font-mono-tech font-bold text-[#112336]">
+                        PKR {p.amount.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="mt-1 font-medium text-[#112336]">
+                      {p.method} · <span className="font-mono-tech">{p.reference}</span>
+                    </div>
+                    <div className="mt-0.5 text-emerald-700">
+                      Verified by {p.confirmedBy || 'Admin'} ({p.confirmedAt || p.date})
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto sm:block print:block">
+                <table className="w-full min-w-[440px] text-start text-[11px]">
                 <thead>
                   <tr className="border-b border-[#EEF3F8] text-[#64788E]">
                     <th className="py-2 font-medium">Date</th>
@@ -1334,6 +1380,7 @@ export const InvoicingModule: React.FC<Props> = ({
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
         </div>
@@ -1345,25 +1392,27 @@ export const InvoicingModule: React.FC<Props> = ({
   // DEFAULT LIST VIEW (4 CLEAN TABS: Quotations | Invoices | Bill Confirmations | Basic Rate Setup)
   // =========================================================================
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#112336]">{t('inv.title')}</h1>
+          <h1 className="text-lg font-bold tracking-tight text-[#112336] sm:text-xl">
+            {t('inv.title')}
+          </h1>
           <p className="mt-0.5 text-xs text-[#64788E]">{t('inv.sub')}</p>
         </div>
 
         {canCreateOrRecord && subTab !== 'rates' && (
-          <div className="flex items-center gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
             <button
               onClick={() => openCreatePage('Quotation')}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EE] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E4E79] transition hover:border-[#79B3DB]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#DCE5EE] bg-white px-3 py-2.5 text-xs font-semibold text-[#1E4E79] transition hover:border-[#79B3DB] sm:px-3.5 sm:py-2"
             >
               <Plus className="h-3.5 w-3.5" />
               {t('inv.newQuote')}
             </button>
             <button
               onClick={() => openCreatePage('Invoice')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#2E6FA3] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E4E79]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#2E6FA3] px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1E4E79] sm:px-3.5 sm:py-2"
             >
               <Plus className="h-3.5 w-3.5" />
               {isOffline ? 'Offline Invoice' : t('inv.newInvoice')}
@@ -1372,14 +1421,14 @@ export const InvoicingModule: React.FC<Props> = ({
         )}
       </div>
 
-      {/* 4 Clean Sub-Tabs */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-[#E5ECF3]">
+      {/* 4 Clean Sub-Tabs (Horizontally scrollable on mobile) */}
+      <div className="no-scrollbar -mx-3.5 flex items-center gap-1 overflow-x-auto border-b border-[#E5ECF3] px-3.5 sm:mx-0 sm:px-0">
         <button
           onClick={() => {
             setSubTab('quotations');
             setSearchQuery('');
           }}
-          className={`border-b-2 px-4 py-2.5 text-xs font-semibold transition ${
+          className={`shrink-0 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-xs font-semibold transition sm:px-4 ${
             subTab === 'quotations'
               ? 'border-[#2E6FA3] text-[#1E4E79]'
               : 'border-transparent text-[#64788E] hover:text-[#112336]'
@@ -1393,7 +1442,7 @@ export const InvoicingModule: React.FC<Props> = ({
             setSubTab('invoices');
             setSearchQuery('');
           }}
-          className={`border-b-2 px-4 py-2.5 text-xs font-semibold transition ${
+          className={`shrink-0 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-xs font-semibold transition sm:px-4 ${
             subTab === 'invoices'
               ? 'border-[#2E6FA3] text-[#1E4E79]'
               : 'border-transparent text-[#64788E] hover:text-[#112336]'
@@ -1407,7 +1456,7 @@ export const InvoicingModule: React.FC<Props> = ({
             setSubTab('confirmations');
             setSearchQuery('');
           }}
-          className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2.5 text-xs font-semibold transition ${
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-xs font-semibold transition sm:px-4 ${
             subTab === 'confirmations'
               ? 'border-[#2E6FA3] text-[#1E4E79]'
               : 'border-transparent text-[#64788E] hover:text-[#112336]'
@@ -1427,7 +1476,7 @@ export const InvoicingModule: React.FC<Props> = ({
             setSubTab('rates');
             setSearchQuery('');
           }}
-          className={`border-b-2 px-4 py-2.5 text-xs font-semibold transition ${
+          className={`shrink-0 whitespace-nowrap border-b-2 px-3.5 py-2.5 text-xs font-semibold transition sm:px-4 ${
             subTab === 'rates'
               ? 'border-[#2E6FA3] text-[#1E4E79]'
               : 'border-transparent text-[#64788E] hover:text-[#112336]'
@@ -1457,7 +1506,117 @@ export const InvoicingModule: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white">
+          {/* Mobile Quotation Cards */}
+          <div className="space-y-3 md:hidden">
+            {filteredQuotations.length === 0 ? (
+              <div className="rounded-xl border border-[#E5ECF3] bg-white px-4 py-8 text-center text-xs text-[#8396A8]">
+                No quotations found. Click <strong>New Quotation</strong> to create a rate-based quote.
+              </div>
+            ) : (
+              filteredQuotations.map((inv) => {
+                const total = getInvoiceTotal(inv);
+                const totalRft = inv.items.reduce((s, item) => s + item.qty, 0);
+                return (
+                  <div
+                    key={inv.id}
+                    className="rounded-xl border border-[#E5ECF3] bg-white p-4 text-xs shadow-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-mono-tech text-sm font-semibold text-[#2E6FA3]">
+                          {inv.invoiceNumber}
+                        </div>
+                        <div className="text-[11px] text-[#8396A8]">{inv.issueDate}</div>
+                      </div>
+                      <div className="text-end">
+                        <div className="font-mono-tech text-sm font-bold text-[#112336]">
+                          PKR {total.toLocaleString()}
+                        </div>
+                        <div className="font-mono-tech text-[10px] text-[#8396A8]">
+                          50% = PKR {Math.ceil(total * 0.5).toLocaleString()}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5">
+                      <div className="font-semibold text-[#112336]">{inv.clientCompany}</div>
+                      <div className="mt-0.5 text-[11px] text-[#64788E]">
+                        {inv.items.length} item{inv.items.length > 1 ? 's' : ''} ·{' '}
+                        {inv.items[0]?.material} ·{' '}
+                        <span className="font-mono-tech">{totalRft} rft</span>
+                      </div>
+                      <div className="mt-1 flex flex-wrap gap-2 text-[11px] text-[#8396A8]">
+                        <span>{inv.taxRatePct > 0 ? `GST ${inv.taxRatePct}%` : 'No GST'}</span>
+                        {inv.adjustmentAmount ? (
+                          <span className="font-mono-tech">
+                            · {inv.adjustmentAmount > 0 ? '+' : '−'}PKR{' '}
+                            {Math.abs(inv.adjustmentAmount).toLocaleString()}
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#F1F5F9] pt-3">
+                      {canCreateOrRecord && (
+                        <>
+                          <button
+                            onClick={() => onConvertQuotation(inv.id)}
+                            className="flex-1 rounded-lg border border-[#79B3DB] bg-[#EBF4FB] px-3 py-2 text-center font-semibold text-[#1E4E79] active:bg-[#DCECF8]"
+                          >
+                            {t('inv.convert')}
+                          </button>
+                          <button
+                            onClick={() => openEditPage(inv)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-3 py-2 font-medium text-[#475D73]"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                            {t('common.edit')}
+                          </button>
+                        </>
+                      )}
+                      <button
+                        onClick={() => openPreviewPage(inv)}
+                        title="View / Print PDF"
+                        className="rounded-lg border border-[#DCE5EE] bg-white p-2 text-[#546A80]"
+                      >
+                        <Printer className="h-4 w-4" />
+                      </button>
+                      {isAdmin &&
+                        (confirmDeleteDocId === inv.id ? (
+                          <>
+                            <button
+                              onClick={() => {
+                                onDeleteInvoice(inv.id);
+                                setConfirmDeleteDocId(null);
+                              }}
+                              className="rounded-lg bg-rose-600 px-3 py-2 font-semibold text-white"
+                            >
+                              {t('common.confirmDelete')}
+                            </button>
+                            <button
+                              onClick={() => setConfirmDeleteDocId(null)}
+                              className="rounded-lg border border-[#DCE5EE] px-2.5 py-2 text-[#64788E]"
+                            >
+                              {t('inv.cancel')}
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            onClick={() => setConfirmDeleteDocId(inv.id)}
+                            title="Delete quotation"
+                            className="rounded-lg border border-[#DCE5EE] bg-white p-2 text-rose-700"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white md:block">
             <table className="w-full text-start text-xs">
               <thead>
                 <tr className="border-b border-[#EEF3F8] text-[#64788E]">
@@ -1523,15 +1682,13 @@ export const InvoicingModule: React.FC<Props> = ({
                               <>
                                 <button
                                   onClick={() => onConvertQuotation(inv.id)}
-                                  disabled={isOffline}
-                                  className="rounded-lg border border-[#79B3DB] bg-[#EBF4FB] px-2.5 py-1 font-semibold text-[#1E4E79] hover:bg-[#DCECF8] disabled:opacity-50"
+                                  className="rounded-lg border border-[#79B3DB] bg-[#EBF4FB] px-2.5 py-1 font-semibold text-[#1E4E79] hover:bg-[#DCECF8]"
                                 >
                                   {t('inv.convert')}
                                 </button>
                                 <button
                                   onClick={() => openEditPage(inv)}
-                                  disabled={isOffline}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1 font-medium text-[#475D73] hover:border-[#79B3DB] disabled:opacity-50"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1 font-medium text-[#475D73] hover:border-[#79B3DB]"
                                 >
                                   <Pencil className="h-3 w-3" />
                                   {t('common.edit')}
@@ -1567,9 +1724,8 @@ export const InvoicingModule: React.FC<Props> = ({
                               ) : (
                                 <button
                                   onClick={() => setConfirmDeleteDocId(inv.id)}
-                                  disabled={isOffline}
                                   title="Delete quotation"
-                                  className="rounded-lg border border-[#DCE5EE] bg-white p-1.5 text-rose-700 hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
+                                  className="rounded-lg border border-[#DCE5EE] bg-white p-1.5 text-rose-700 hover:border-rose-300 hover:bg-rose-50"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -1592,7 +1748,7 @@ export const InvoicingModule: React.FC<Props> = ({
       {subTab === 'invoices' && (
         <div className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-1">
+            <div className="no-scrollbar flex gap-1 overflow-x-auto pb-0.5">
               {(
                 [
                   { id: 'all', label: 'All' },
@@ -1604,7 +1760,7 @@ export const InvoicingModule: React.FC<Props> = ({
                 <button
                   key={f.id}
                   onClick={() => setInvoiceStatusFilter(f.id)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                  className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                     invoiceStatusFilter === f.id
                       ? 'bg-[#EBF4FB] font-semibold text-[#1E4E79]'
                       : 'text-[#64788E] hover:text-[#112336]'
@@ -1620,12 +1776,168 @@ export const InvoicingModule: React.FC<Props> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search invoices or client..."
-                className="w-full rounded-lg border border-[#E5ECF3] bg-white py-1.5 pe-3 ps-8 text-xs focus:border-[#79B3DB] focus:outline-none"
+                className="w-full rounded-lg border border-[#E5ECF3] bg-white py-2 pe-3 ps-8 text-xs focus:border-[#79B3DB] focus:outline-none sm:py-1.5"
               />
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white">
+          {/* Mobile Invoice Cards */}
+          <div className="space-y-3 md:hidden">
+            {filteredInvoices.length === 0 ? (
+              <div className="rounded-xl border border-[#E5ECF3] bg-white px-4 py-8 text-center text-xs text-[#8396A8]">
+                No invoices match the current filter.
+              </div>
+            ) : (
+              filteredInvoices.map((inv) => {
+                const total = getInvoiceTotal(inv);
+                const confirmed = getInvoiceConfirmedPaid(inv);
+                const pct = getInvoiceConfirmedPct(inv);
+                const balance = Math.max(0, total - confirmed);
+                const totalRft = inv.items.reduce((s, item) => s + item.qty, 0);
+                const pendingCount = inv.payments.filter(
+                  (p) => p.confirmationStatus === 'PENDING'
+                ).length;
+                const canDeleteInv = isAdmin && confirmed === 0;
+
+                return (
+                  <div
+                    key={inv.id}
+                    className="rounded-xl border border-[#E5ECF3] bg-white p-4 text-xs shadow-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-mono-tech text-sm font-semibold text-[#2E6FA3]">
+                          {inv.invoiceNumber}
+                        </div>
+                        <div className="text-[11px] text-[#8396A8]">{inv.issueDate}</div>
+                        {inv.pendingSync && (
+                          <div className="mt-0.5 font-mono-tech text-[10px] font-semibold text-amber-700">
+                            Offline queued
+                          </div>
+                        )}
+                      </div>
+                      <div className="text-end">
+                        <div className="font-mono-tech text-sm font-bold text-[#112336]">
+                          PKR {total.toLocaleString()}
+                        </div>
+                        <div className="font-mono-tech text-[11px] text-[#8396A8]">
+                          {balance === 0 ? 'Paid' : `Due PKR ${balance.toLocaleString()}`}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5">
+                      <div className="font-semibold text-[#112336]">{inv.clientCompany}</div>
+                      <div className="mt-0.5 text-[11px] text-[#64788E]">
+                        {inv.items[0]?.material} · {inv.items[0]?.gauge} ·{' '}
+                        <span className="font-mono-tech">{totalRft} rft</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-3">
+                      <div className="flex items-center gap-2.5">
+                        <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-[#EEF3F8]">
+                          <div className="absolute top-0 bottom-0 left-1/2 w-[1px] bg-[#94A4B5]" />
+                          <div
+                            className={`h-full rounded-full ${
+                              balance === 0
+                                ? 'bg-emerald-500'
+                                : pct >= 50
+                                ? 'bg-[#4F94C4]'
+                                : 'bg-amber-400'
+                            }`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span
+                          className={`font-mono-tech text-[11px] font-semibold ${
+                            pct >= 50 ? 'text-emerald-700' : 'text-amber-700'
+                          }`}
+                        >
+                          {pct}%
+                        </span>
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px]">
+                        <span className="text-[#8396A8]">
+                          {balance === 0
+                            ? 'Paid in full'
+                            : pct >= 50
+                            ? 'CypCut unlocked'
+                            : 'On hold (<50%)'}
+                        </span>
+                        {pendingCount > 0 && (
+                          <button
+                            onClick={() => setSubTab('confirmations')}
+                            className="inline-flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 font-medium text-amber-800"
+                          >
+                            <Clock className="h-3 w-3" />
+                            {pendingCount} awaiting confirm
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#F1F5F9] pt-3">
+                      {canCreateOrRecord && balance > 0 && (
+                        <button
+                          onClick={() => openPaymentPage(inv)}
+                          className="flex-1 rounded-lg border border-[#DCE5EE] bg-[#FAFBFD] px-3 py-2 text-center font-semibold text-[#1E4E79] active:bg-[#EBF4FB]"
+                        >
+                          {t('inv.recordPay')}
+                        </button>
+                      )}
+                      {canCreateOrRecord && (
+                        <button
+                          onClick={() => openEditPage(inv)}
+                          title="Edit invoice"
+                          className="rounded-lg border border-[#DCE5EE] bg-white p-2 text-[#546A80]"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => openPreviewPage(inv)}
+                        title="View / Print PDF"
+                        className="rounded-lg border border-[#DCE5EE] bg-white p-2 text-[#546A80]"
+                      >
+                        <Printer className="h-4 w-4" />
+                      </button>
+                      {canDeleteInv &&
+                        (confirmDeleteDocId === inv.id ? (
+                          <>
+                            <button
+                              onClick={() => {
+                                onDeleteInvoice(inv.id);
+                                setConfirmDeleteDocId(null);
+                              }}
+                              className="rounded-lg bg-rose-600 px-3 py-2 font-semibold text-white"
+                            >
+                              {t('common.confirmDelete')}
+                            </button>
+                            <button
+                              onClick={() => setConfirmDeleteDocId(null)}
+                              className="rounded-lg border border-[#DCE5EE] px-2.5 py-2 text-[#64788E]"
+                            >
+                              {t('inv.cancel')}
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            onClick={() => setConfirmDeleteDocId(inv.id)}
+                            title="Delete unpaid invoice"
+                            className="rounded-lg border border-[#DCE5EE] bg-white p-2 text-rose-700"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white md:block">
             <table className="w-full text-start text-xs">
               <thead>
                 <tr className="border-b border-[#EEF3F8] text-[#64788E]">
@@ -1742,9 +2054,8 @@ export const InvoicingModule: React.FC<Props> = ({
                             {canCreateOrRecord && (
                               <button
                                 onClick={() => openEditPage(inv)}
-                                disabled={isOffline}
                                 title="Edit invoice"
-                                className="rounded-lg border border-[#DCE5EE] bg-white p-1.5 text-[#546A80] hover:border-[#79B3DB] hover:text-[#112336] disabled:opacity-50"
+                                className="rounded-lg border border-[#DCE5EE] bg-white p-1.5 text-[#546A80] hover:border-[#79B3DB] hover:text-[#112336]"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -1778,9 +2089,8 @@ export const InvoicingModule: React.FC<Props> = ({
                               ) : (
                                 <button
                                   onClick={() => setConfirmDeleteDocId(inv.id)}
-                                  disabled={isOffline}
                                   title="Delete unpaid invoice"
-                                  className="rounded-lg border border-[#DCE5EE] bg-white p-1.5 text-rose-700 hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
+                                  className="rounded-lg border border-[#DCE5EE] bg-white p-1.5 text-rose-700 hover:border-rose-300 hover:bg-rose-50"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
@@ -1803,37 +2113,43 @@ export const InvoicingModule: React.FC<Props> = ({
       {subTab === 'confirmations' && (
         <div className="space-y-6">
           {/* 3 Clean Summary Tiles */}
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#E5ECF3] bg-white p-4">
-              <div className="text-xs font-medium text-[#64788E]">{t('inv.pendingConfirm')}</div>
-              <div className="mt-1 flex items-baseline gap-2">
-                <span className="font-mono-tech text-xl font-bold text-amber-700">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+            <div className="rounded-xl border border-[#E5ECF3] bg-white p-3.5 sm:p-4">
+              <div className="text-[11px] font-medium text-[#64788E] sm:text-xs">
+                {t('inv.pendingConfirm')}
+              </div>
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="font-mono-tech text-lg font-bold text-amber-700 sm:text-xl">
                   {pendingConfirmations.length}
                 </span>
-                <span className="font-mono-tech text-xs text-[#64788E]">
+                <span className="font-mono-tech text-[11px] text-[#64788E] sm:text-xs">
                   PKR {pendingAmountSum.toLocaleString()}
                 </span>
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E5ECF3] bg-white p-4">
-              <div className="text-xs font-medium text-[#64788E]">Admin-Confirmed Receipts</div>
-              <div className="font-mono-tech mt-1 text-xl font-bold text-emerald-700">
+            <div className="rounded-xl border border-[#E5ECF3] bg-white p-3.5 sm:p-4">
+              <div className="text-[11px] font-medium text-[#64788E] sm:text-xs">
+                Admin-Confirmed Receipts
+              </div>
+              <div className="font-mono-tech mt-1 text-base font-bold text-emerald-700 sm:text-xl">
                 PKR {confirmedAmountSum.toLocaleString()}
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E5ECF3] bg-white p-4">
-              <div className="text-xs font-medium text-[#64788E]">Bills On Hold (&lt;50%)</div>
-              <div className="font-mono-tech mt-1 text-xl font-bold text-[#112336]">
+            <div className="col-span-2 rounded-xl border border-[#E5ECF3] bg-white p-3.5 sm:col-span-1 sm:p-4">
+              <div className="text-[11px] font-medium text-[#64788E] sm:text-xs">
+                Bills On Hold (&lt;50%)
+              </div>
+              <div className="font-mono-tech mt-1 text-lg font-bold text-[#112336] sm:text-xl">
                 {onHoldInvoiceCount}
               </div>
             </div>
           </div>
 
           {/* Pending Bill Confirmations Queue */}
-          <div className="overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white">
-            <div className="flex items-center justify-between border-b border-[#EEF3F8] px-5 py-3.5">
+          <div className="rounded-xl border border-[#E5ECF3] bg-white">
+            <div className="flex items-center justify-between border-b border-[#EEF3F8] px-4 py-3 sm:px-5 sm:py-3.5">
               <div>
                 <h2 className="text-sm font-semibold text-[#112336]">
                   Pending Bill Confirmations ({pendingConfirmations.length})
@@ -1845,11 +2161,120 @@ export const InvoicingModule: React.FC<Props> = ({
             </div>
 
             {pendingConfirmations.length === 0 ? (
-              <div className="flex items-center gap-2.5 px-5 py-8 text-xs text-[#64788E]">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <div className="flex items-center gap-2.5 px-4 py-8 text-xs text-[#64788E] sm:px-5">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                 All recorded payments have been verified — no bills awaiting confirmation.
               </div>
             ) : (
+              <>
+                {/* Mobile Pending Confirmation Cards */}
+                <div className="divide-y divide-[#F1F5F9] md:hidden">
+                  {pendingConfirmations.map(({ invoice, payment, invoiceTotal, currentConfirmed, currentPct }) => {
+                    const nextPct =
+                      invoiceTotal > 0
+                        ? Math.min(100, Math.round(((currentConfirmed + payment.amount) / invoiceTotal) * 100))
+                        : 0;
+                    const unlocksGate = currentPct < 50 && nextPct >= 50;
+
+                    return (
+                      <div key={payment.id} className="space-y-2.5 p-4 text-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="font-mono-tech text-sm font-semibold text-[#2E6FA3]">
+                              {invoice.invoiceNumber}
+                            </div>
+                            <div className="font-medium text-[#112336]">{invoice.clientCompany}</div>
+                            <div className="font-mono-tech text-[11px] text-[#8396A8]">
+                              Bill PKR {invoiceTotal.toLocaleString()}
+                            </div>
+                          </div>
+                          <div className="text-end">
+                            <div className="font-mono-tech text-sm font-bold text-[#112336]">
+                              PKR {payment.amount.toLocaleString()}
+                            </div>
+                            <div
+                              className={`font-mono-tech text-[11px] font-semibold ${
+                                unlocksGate
+                                  ? 'text-emerald-700'
+                                  : nextPct >= 50
+                                  ? 'text-[#2E6FA3]'
+                                  : 'text-amber-700'
+                              }`}
+                            >
+                              {currentPct}% → {nextPct}%
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="rounded-lg bg-[#FAFBFD] px-3 py-2 text-[11px] text-[#546A80]">
+                          <div>
+                            {payment.method} ·{' '}
+                            <span className="font-mono-tech font-medium text-[#2E6FA3]">
+                              {payment.reference}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 text-[#8396A8]">
+                            {payment.date} · Logged by {payment.recordedBy}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          <button
+                            onClick={() => openPreviewPage(invoice)}
+                            title="Inspect bill"
+                            className="rounded-lg border border-[#DCE5EE] bg-white p-2 text-[#546A80]"
+                          >
+                            <FileText className="h-4 w-4" />
+                          </button>
+                          {isAdmin ? (
+                            <>
+                              <button
+                                onClick={() => onConfirmPayment(invoice.id, payment.id)}
+                                className="inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 font-semibold text-white active:bg-emerald-700"
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                                {t('inv.confirmBill')}
+                              </button>
+                              {confirmReversePayId === payment.id ? (
+                                <>
+                                  <button
+                                    onClick={() => {
+                                      onReversePayment(invoice.id, payment.id);
+                                      setConfirmReversePayId(null);
+                                    }}
+                                    className="rounded-lg bg-rose-600 px-2.5 py-2 font-semibold text-white"
+                                  >
+                                    Confirm Reject
+                                  </button>
+                                  <button
+                                    onClick={() => setConfirmReversePayId(null)}
+                                    className="rounded-lg border border-[#DCE5EE] px-2.5 py-2 text-[#64788E]"
+                                  >
+                                    {t('inv.cancel')}
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  onClick={() => setConfirmReversePayId(payment.id)}
+                                  className="rounded-lg border border-[#DCE5EE] bg-white px-3 py-2 font-medium text-rose-700"
+                                >
+                                  {t('inv.reject')}
+                                </button>
+                              )}
+                            </>
+                          ) : (
+                            <span className="rounded-md bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800">
+                              Awaiting Admin
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-start text-xs">
                 <thead>
                   <tr className="border-b border-[#EEF3F8] text-[#64788E]">
@@ -1925,9 +2350,8 @@ export const InvoicingModule: React.FC<Props> = ({
                             {isAdmin ? (
                               <>
                                 <button
-                                  disabled={isOffline}
                                   onClick={() => onConfirmPayment(invoice.id, payment.id)}
-                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700 disabled:bg-slate-300"
+                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700"
                                 >
                                   <Check className="h-3.5 w-3.5" />
                                   {t('inv.confirmBill')}
@@ -1935,7 +2359,6 @@ export const InvoicingModule: React.FC<Props> = ({
                                 {confirmReversePayId === payment.id ? (
                                   <>
                                     <button
-                                      disabled={isOffline}
                                       onClick={() => {
                                         onReversePayment(invoice.id, payment.id);
                                         setConfirmReversePayId(null);
@@ -1953,9 +2376,8 @@ export const InvoicingModule: React.FC<Props> = ({
                                   </>
                                 ) : (
                                   <button
-                                    disabled={isOffline}
                                     onClick={() => setConfirmReversePayId(payment.id)}
-                                    className="rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1.5 font-medium text-rose-700 hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
+                                    className="rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1.5 font-medium text-rose-700 hover:border-rose-300 hover:bg-rose-50"
                                   >
                                     {t('inv.reject')}
                                   </button>
@@ -1973,13 +2395,15 @@ export const InvoicingModule: React.FC<Props> = ({
                   })}
                 </tbody>
               </table>
+                </div>
+              </>
             )}
           </div>
 
           {/* Confirmed & Reversed Payment Ledger */}
-          <div className="overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF3F8] px-5 py-3.5">
-              <div className="flex items-center gap-3">
+          <div className="rounded-xl border border-[#E5ECF3] bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF3F8] px-4 py-3 sm:px-5 sm:py-3.5">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 <h2 className="text-sm font-semibold text-[#112336]">
                   Confirmation Ledger ({settledPayments.length})
                 </h2>
@@ -2000,16 +2424,92 @@ export const InvoicingModule: React.FC<Props> = ({
                 </div>
               </div>
               <div className="relative w-full sm:w-56">
-                <Search className="absolute top-2 start-2.5 h-3.5 w-3.5 text-[#94A4B5]" />
+                <Search className="absolute top-2.5 start-2.5 h-3.5 w-3.5 text-[#94A4B5] sm:top-2" />
                 <input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search slip or bill #..."
-                  className="w-full rounded-lg border border-[#E5ECF3] bg-[#FAFBFD] py-1 pe-3 ps-8 text-xs focus:border-[#79B3DB] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E5ECF3] bg-[#FAFBFD] py-1.5 pe-3 ps-8 text-xs focus:border-[#79B3DB] focus:outline-none sm:py-1"
                 />
               </div>
             </div>
 
+            {/* Mobile Ledger Cards */}
+            <div className="divide-y divide-[#F1F5F9] md:hidden">
+              {settledPayments.length === 0 ? (
+                <div className="px-4 py-6 text-center text-xs text-[#8396A8]">
+                  No confirmed or reversed receipts match your filter.
+                </div>
+              ) : (
+                settledPayments.map(({ invoice, payment }) => (
+                  <div key={payment.id} className="space-y-1.5 p-4 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="font-mono-tech font-semibold text-[#2E6FA3]">
+                          {invoice.invoiceNumber}
+                        </span>
+                        <span className="ms-1.5 font-medium text-[#112336]">
+                          {invoice.clientCompany}
+                        </span>
+                      </div>
+                      <div
+                        className={`font-mono-tech shrink-0 font-semibold ${
+                          payment.confirmationStatus === 'REVERSED'
+                            ? 'text-rose-600 line-through'
+                            : 'text-[#112336]'
+                        }`}
+                      >
+                        PKR {payment.amount.toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64788E]">
+                      <span>
+                        {payment.date} · {payment.method} ·{' '}
+                        <span className="font-mono-tech">{payment.reference}</span>
+                      </span>
+                      {payment.confirmationStatus === 'CONFIRMED' ? (
+                        <span className="font-semibold text-emerald-700">Confirmed</span>
+                      ) : (
+                        <span className="font-medium text-rose-600">Reversed</span>
+                      )}
+                    </div>
+                    {isAdmin && payment.confirmationStatus === 'CONFIRMED' && (
+                      <div className="pt-1.5">
+                        {confirmReversePayId === payment.id ? (
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => {
+                                onReversePayment(invoice.id, payment.id);
+                                setConfirmReversePayId(null);
+                              }}
+                              className="rounded-lg bg-rose-600 px-3 py-1.5 font-semibold text-white"
+                            >
+                              Confirm Reverse
+                            </button>
+                            <button
+                              onClick={() => setConfirmReversePayId(null)}
+                              className="rounded-lg border border-[#DCE5EE] px-2.5 py-1.5 text-[#64788E]"
+                            >
+                              {t('inv.cancel')}
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => setConfirmReversePayId(payment.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1.5 font-medium text-[#546A80]"
+                          >
+                            <RotateCcw className="h-3 w-3" />
+                            {t('inv.reverse')}
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-start text-xs">
               <thead>
                 <tr className="border-b border-[#EEF3F8] text-[#64788E]">
@@ -2072,7 +2572,6 @@ export const InvoicingModule: React.FC<Props> = ({
                             confirmReversePayId === payment.id ? (
                               <div className="inline-flex items-center gap-1.5">
                                 <button
-                                  disabled={isOffline}
                                   onClick={() => {
                                     onReversePayment(invoice.id, payment.id);
                                     setConfirmReversePayId(null);
@@ -2090,9 +2589,8 @@ export const InvoicingModule: React.FC<Props> = ({
                               </div>
                             ) : (
                               <button
-                                disabled={isOffline}
                                 onClick={() => setConfirmReversePayId(payment.id)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1 font-medium text-[#546A80] hover:border-rose-300 hover:text-rose-700 disabled:opacity-50"
+                                className="inline-flex items-center gap-1 rounded-lg border border-[#DCE5EE] bg-white px-2.5 py-1 font-medium text-[#546A80] hover:border-rose-300 hover:text-rose-700"
                               >
                                 <RotateCcw className="h-3 w-3" />
                                 {t('inv.reverse')}
@@ -2108,6 +2606,7 @@ export const InvoicingModule: React.FC<Props> = ({
                 )}
               </tbody>
             </table>
+            </div>
           </div>
 
           {/* Financial & Invoice Forensic Audit Activity */}
@@ -2122,8 +2621,8 @@ export const InvoicingModule: React.FC<Props> = ({
               )
               .slice(0, 15);
             return (
-              <div className="overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF3F8] px-5 py-3.5">
+              <div className="rounded-xl border border-[#E5ECF3] bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EEF3F8] px-4 py-3 sm:px-5 sm:py-3.5">
                   <div>
                     <h2 className="text-sm font-semibold text-[#112336]">
                       Financial &amp; Invoice Audit Log ({financeLogs.length})
@@ -2134,14 +2633,44 @@ export const InvoicingModule: React.FC<Props> = ({
                   </div>
                   <button
                     type="button"
-                    disabled={isOffline}
                     onClick={onExportFinanceAudit}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EE] bg-white px-3 py-1.5 text-xs font-medium text-[#334B63] hover:border-[#79B3DB] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5EE] bg-white px-3 py-1.5 text-xs font-medium text-[#334B63] hover:border-[#79B3DB]"
                   >
                     <Download className="h-3.5 w-3.5 text-[#4F94C4]" />
                     Export Finance Logs CSV
                   </button>
                 </div>
+
+                {/* Mobile Finance Audit List */}
+                <div className="divide-y divide-[#F1F5F9] md:hidden">
+                  {financeLogs.length === 0 ? (
+                    <div className="px-4 py-5 text-center text-xs text-[#8396A8]">
+                      No financial actions recorded yet.
+                    </div>
+                  ) : (
+                    financeLogs.map((log) => (
+                      <div key={log.id} className="space-y-1 p-3.5 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono-tech text-[11px] font-medium text-[#2E6FA3]">
+                            {log.target}
+                          </span>
+                          {typeof log.amountPkr === 'number' && (
+                            <span className="font-mono-tech font-semibold text-[#112336]">
+                              PKR {log.amountPkr.toLocaleString()}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[#475D73]">{log.action}</div>
+                        <div className="flex items-center justify-between text-[10px] text-[#8396A8]">
+                          <span>{log.actor}</span>
+                          <span className="font-mono-tech">{log.timestamp}</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-start text-xs">
                   <tbody className="divide-y divide-[#F1F5F9]">
                     {financeLogs.length === 0 ? (
@@ -2173,6 +2702,7 @@ export const InvoicingModule: React.FC<Props> = ({
                     )}
                   </tbody>
                 </table>
+                </div>
               </div>
             );
           })()}
@@ -2187,7 +2717,7 @@ export const InvoicingModule: React.FC<Props> = ({
           {isAdmin ? (
             <form
               onSubmit={handleAddRateSubmit}
-              className="rounded-xl border border-[#E5ECF3] bg-white p-5"
+              className="rounded-xl border border-[#E5ECF3] bg-white p-4 sm:p-5"
             >
               <div className="mb-3 text-xs font-semibold text-[#112336]">
                 Add Basic Rate (Master Price Card)
@@ -2290,7 +2820,88 @@ export const InvoicingModule: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white">
+          {/* Mobile Rate Cards */}
+          <div className="space-y-2.5 md:hidden">
+            {filteredRates.map((rate) => {
+              const isEditing = editingRateId === rate.id;
+              return (
+                <div
+                  key={rate.id}
+                  className="rounded-xl border border-[#E5ECF3] bg-white p-3.5 text-xs shadow-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-semibold text-[#112336]">{rate.material}</div>
+                      <div className="mt-0.5 text-[11px] text-[#64788E]">
+                        <span className="font-mono-tech text-[#334B63]">{rate.gauge}</span> ·{' '}
+                        {rate.machineWork}
+                      </div>
+                    </div>
+                    <div className="font-mono-tech text-[10px] text-[#8396A8]">
+                      {rate.updatedAt}
+                    </div>
+                  </div>
+                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#F1F5F9] pt-2.5">
+                    {isEditing ? (
+                      <div className="flex w-full items-center gap-2">
+                        <input
+                          type="number"
+                          min={1}
+                          value={editingValue}
+                          onChange={(e) => setEditingValue(Number(e.target.value))}
+                          className="font-mono-tech flex-1 rounded-lg border border-[#79B3DB] px-2.5 py-1.5 text-xs"
+                        />
+                        <button
+                          onClick={() => {
+                            if (editingValue > 0) onUpdateRate(rate.id, editingValue);
+                            setEditingRateId(null);
+                          }}
+                          className="rounded-lg bg-[#2E6FA3] px-3 py-1.5 text-xs font-semibold text-white"
+                        >
+                          {t('inv.save')}
+                        </button>
+                        <button
+                          onClick={() => setEditingRateId(null)}
+                          className="p-1.5 text-[#8396A8]"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <span className="font-mono-tech text-sm font-bold text-[#2E6FA3]">
+                          PKR {rate.ratePerFoot.toLocaleString()} / rft
+                        </span>
+                        {isAdmin && (
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              onClick={() => {
+                                setEditingRateId(rate.id);
+                                setEditingValue(rate.ratePerFoot);
+                              }}
+                              title="Edit rate"
+                              className="rounded-lg border border-[#DCE5EE] p-1.5 text-[#546A80]"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              onClick={() => onDeleteRate(rate.id)}
+                              title="Delete rate"
+                              className="rounded-lg border border-[#DCE5EE] p-1.5 text-rose-700"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="hidden overflow-x-auto rounded-xl border border-[#E5ECF3] bg-white md:block">
             <table className="w-full text-start text-xs">
               <thead>
                 <tr className="border-b border-[#EEF3F8] text-[#64788E]">

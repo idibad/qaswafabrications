@@ -1,4 +1,4 @@
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:4000').replace(/\/$/, '');
+const API_BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:4000').replace(/\/$/, '');
 const BRIDGE_BASE = (import.meta.env.VITE_BRIDGE_URL || 'http://127.0.0.1:47821').replace(/\/$/, '');
 
 let authToken: string | null =
@@ -84,11 +84,18 @@ export async function downloadAuditCsv(category?: string): Promise<void> {
 }
 
 export async function checkBackendHealth(): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 3000);
   try {
-    const res = await fetch(`${API_BASE}/api/health`, { method: 'GET' });
+    const res = await fetch(`${API_BASE}/api/health`, {
+      method: 'GET',
+      signal: controller.signal,
+    });
     return res.ok;
   } catch {
     return false;
+  } finally {
+    window.clearTimeout(timer);
   }
 }
 
@@ -126,6 +133,28 @@ export async function triggerLocalCypCutCleanup(
     if (!res.ok) return { ok: false };
     const data = await res.json();
     return { ok: true, deleted: Boolean(data.deleted) };
+  } catch {
+    return { ok: false };
+  }
+}
+
+export async function triggerLocalBridgeUsbSync(): Promise<{
+  ok: boolean;
+  usbStorageState?: string;
+  error?: string;
+}> {
+  try {
+    const res = await fetch(`${BRIDGE_BASE}/usb/sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+    if (!res.ok) return { ok: false };
+    const data = await res.json();
+    return {
+      ok: Boolean(data.ok),
+      usbStorageState: data.usbStorageState,
+      error: data.result?.error,
+    };
   } catch {
     return { ok: false };
   }
