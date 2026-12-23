@@ -35,7 +35,7 @@ scp -i $KeyPath -P $SshPort -o BatchMode=yes $apiArchive "${SshUser}@${SshHost}:
 if ($LASTEXITCODE -ne 0) { throw "API SCP upload failed." }
 
 Write-Output "Deploying atomically to $RemotePublicHtml and verifying PHP 8.3 syntax..."
-$remoteCmd = "set -e; mkdir -p $RemotePublicHtml/api ~/domains/qaswa_data/storage ~/domains/qaswa_data/audit-logs; find $RemotePublicHtml -mindepth 1 -maxdepth 1 ! -name '.well-known' ! -name 'api' -exec rm -rf {} +; tar -xzf ~/qaswa-dist-upload.tar.gz -C $RemotePublicHtml; rm -rf $RemotePublicHtml/api/*; tar -xzf ~/qaswa-api-upload.tar.gz -C $RemotePublicHtml/api; rm -f ~/qaswa-dist-upload.tar.gz ~/qaswa-api-upload.tar.gz; find $RemotePublicHtml/api -name '*.php' -exec php -l {} +; ls -la $RemotePublicHtml $RemotePublicHtml/api"
+$remoteCmd = "set -e; mkdir -p $RemotePublicHtml/api $RemotePublicHtml/releases ~/domains/qaswa_data/storage ~/domains/qaswa_data/audit-logs; find $RemotePublicHtml -mindepth 1 -maxdepth 1 ! -name '.well-known' ! -name 'api' ! -name 'releases' -exec rm -rf {} +; tar -xzf ~/qaswa-dist-upload.tar.gz -C $RemotePublicHtml; rm -rf $RemotePublicHtml/api/*; tar -xzf ~/qaswa-api-upload.tar.gz -C $RemotePublicHtml/api; rm -f ~/qaswa-dist-upload.tar.gz ~/qaswa-api-upload.tar.gz; find $RemotePublicHtml/api -name '*.php' -exec php -l {} +; ls -la $RemotePublicHtml $RemotePublicHtml/api"
 ssh -i $KeyPath -p $SshPort -o BatchMode=yes "${SshUser}@${SshHost}" $remoteCmd
 if ($LASTEXITCODE -ne 0) { throw "Remote deploy or PHP syntax check failed!" }
 
